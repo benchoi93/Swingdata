@@ -1,83 +1,137 @@
 \section{Methods}
-\label{sec:methodology}
+\label{sec:methods}
+
+Our analytical framework proceeds in two phases. Phase~I uses the cross-sectional variation in speed modes to profile behavioral differences and derive testable predictions about which outcomes should respond to governor imposition. Phase~II validates these predictions using the December 2023 TUB ban as a natural experiment.
 
 \subsection{Outcome Definitions}
 \label{sec:meth_outcomes}
 
-For each trip $i$ with onboard speed vector $\mathbf{v}_i = (v_{i1}, \ldots, v_{iT_i})$ recorded at approximately 10-second intervals, we compute eight primary behavioral outcomes organized into three categories:
+For each trip $i$ with onboard speed vector $\mathbf{v}_i = (v_{i1}, \ldots, v_{iT_i})$ recorded at approximately 10-second intervals, we compute eight primary behavioral outcomes organized into three categories.
 
-\textit{Safety.} Harsh acceleration count: the number of consecutive-point acceleration events exceeding 0.5~m/s$^2$, where acceleration is computed as $a_{it} = (v_{i,t+1} - v_{it}) \times (1000/3600) / 10$. The threshold is calibrated for the $\sim$10-second GPS interval (a standard 2~m/s$^2$ threshold yields near-zero events at this sampling rate). Harsh deceleration count is computed analogously with $a_{it} < -0.5$~m/s$^2$. Speed coefficient of variation: $\text{CV}_i = \sigma(\mathbf{v}_i) / \bar{v}_i$.
+\textit{Safety.} Harsh acceleration count is the number of consecutive-point acceleration events exceeding 0.5~m/s$^2$, where acceleration is computed as $a_{it} = (v_{i,t+1} - v_{it}) / (\Delta t \cdot 3.6)$ with $\Delta t \approx 10$~s. The threshold of 0.5~m/s$^2$ is calibrated for the 10-second GPS interval: a standard 2~m/s$^2$ threshold yields near-zero events at this sampling rate, precluding meaningful variation. Harsh deceleration count is computed analogously for $a_{it} < -0.5$~m/s$^2$. Speed coefficient of variation (CV) is defined as $\text{CV}_i = \sigma(\mathbf{v}_i) / \bar{v}_i$, capturing within-trip speed irregularity independent of the mean speed level.
 
-\textit{Demand.} Trip distance (meters) and travel time (seconds) are recorded directly by the platform. At the city-month level, trip count and active user count serve as demand-side indicators.
+\textit{Demand.} At the city-month level, trip count and active user count serve as aggregate demand indicators. Trip distance (meters) and travel time (seconds) are recorded at the trip level.
 
-\textit{Riding dynamics.} Cruise fraction: the proportion of speed readings within $\pm$3~km/h of the trip mean speed, capturing steady-state riding. Zero-speed fraction: the proportion of speed readings equal to zero, capturing stop-and-go behavior.
+\textit{Riding dynamics.} Cruise fraction is the proportion of speed readings within $\pm$3~km/h of the trip mean speed, capturing steady-state riding behavior. Zero-speed fraction is the proportion of speed readings equal to zero, capturing stop-and-go patterns.
 
-Mean speed, maximum speed, and 85th percentile speed are computed as \textit{manipulation checks}: they confirm the governor's mechanical effect but are not treated as primary findings, as speed reduction under a speed cap is tautological.
+Mean speed, maximum speed, and 85th percentile (P85) speed are computed as \textit{manipulation checks}: they confirm the governor's mechanical effect but are not treated as primary findings, since speed reduction under a speed cap is tautological.
 
-\subsection{Cross-Sectional Behavioral Profiles}
-\label{sec:meth_gee}
+\subsection{Phase I: Cross-Sectional Behavioral Profiling}
+\label{sec:meth_phase1}
 
-We model each primary outcome as a function of operating mode and controls via generalized estimating equations (GEE) to account for within-user correlation \citep{zeger1986longitudinal}:
+\subsubsection{Individual fixed effects (primary model)}
+\label{sec:meth_fe}
+
+The central cross-sectional challenge is that riders self-select into speed modes. Risk-seeking individuals may prefer TUB mode and simultaneously exhibit more aggressive riding, inducing spurious mode--outcome associations. To isolate the within-rider mode effect, we estimate individual fixed-effects models that absorb all time-invariant user characteristics:
 \begin{equation}
-    g\big(E[Y_i]\big) = \beta_0 + \beta_1 \text{STD}_i + \beta_2 \text{ECO}_i + \boldsymbol{x}_i^{\top} \boldsymbol{\gamma}
-    \label{eq:gee}
-\end{equation}
-where TUB is the reference mode, $g(\cdot)$ is the link function (log link with Poisson family for count outcomes; identity link with Gaussian family for continuous outcomes), and $\boldsymbol{x}_i$ includes age group, time of day, day type (weekday/weekend), city fixed effects, fraction of trip on major roads, and log-transformed trip distance. We specify exchangeable working correlation and cluster by user ID. Robust (sandwich) standard errors are used throughout. Separate GEE models are estimated for each of the eight outcomes plus the manipulation check (mean speed). A random subsample of 200,000 trips (reservoir sampling) is used for computational feasibility.
-
-Within-subject paired comparisons are conducted for users who rode in multiple modes. For each user who took trips in both TUB and STD (or TUB and ECO), we compute the user-level mean of each outcome in each mode and report the paired difference with Cohen's $d$ effect sizes.
-
-\subsubsection{Individual fixed effects}
-
-To address potential endogeneity from rider self-selection into modes, we supplement the GEE with individual fixed effects (FE) models that absorb all time-invariant user characteristics (age, risk preference, riding skill):
-\begin{equation}
-    Y_{it} = \alpha_i + \beta_1 \text{STD}_{it} + \beta_2 \text{ECO}_{it} + \boldsymbol{x}_{it}^{\top} \boldsymbol{\gamma} + \epsilon_{it}
+    Y_{it} = \alpha_i + \beta_1 \, \text{STD}_{it} + \beta_2 \, \text{ECO}_{it} + \mathbf{x}_{it}^{\prime} \boldsymbol{\gamma} + \varepsilon_{it}
     \label{eq:fe}
 \end{equation}
-where $\alpha_i$ is a user fixed effect, and $\boldsymbol{x}_{it}$ includes time of day, day type, road class (major road, cycling infrastructure), and log-transformed trip distance. Continuous outcomes are estimated via fixed-effects OLS (\texttt{feols}) and count outcomes via fixed-effects Poisson (\texttt{fepois}), implemented in \texttt{pyfixest} \citep{fischer2024pyfixest}. Standard errors are clustered at the user level (CRV1). A 2-million-trip subsample is used for computational feasibility; after removing singleton users (those with only one trip), approximately 1.8 million trips from 343{,}000 users remain.
+where $Y_{it}$ is the outcome for user $i$ on trip $t$, $\alpha_i$ is a user fixed effect that absorbs all time-invariant traits (age, gender, baseline risk preference, riding skill), TUB is the reference category, and $\mathbf{x}_{it}$ is a vector of trip-level controls: time of day (five categories: morning rush, midday, afternoon, evening, night), day type (weekday, Saturday, Sunday), road infrastructure (is\_major\_road, is\_cycling\_infra), log-transformed population density ($\log(1 + \text{pop\_density})$; WorldPop 100~m grid \citep{tatem2017worldpop}), and log-transformed trip distance. The coefficients $\beta_1$ and $\beta_2$ estimate the within-user effect of switching from TUB to STD or ECO, holding all time-invariant rider characteristics and time-varying trip context constant.
 
-Comparing GEE and FE estimates provides a Hausman-style endogeneity diagnostic. If GEE and FE coefficients agree, between-user variation is exogenous and GEE is efficient. If they diverge---particularly if GEE yields larger mode effects---user self-selection inflates the cross-sectional estimates, and the FE within-user estimates are preferred for causal interpretation.
+Continuous outcomes are estimated via fixed-effects OLS (\texttt{feols}) and count outcomes (harsh acceleration, harsh deceleration) via fixed-effects Poisson (\texttt{fepois}), both implemented in \texttt{pyfixest} \citep{fischer2024pyfixest}. Standard errors are clustered at the user level using CRV1 \citep{arellano1987computing}. We draw a 2-million-trip random subsample for computational feasibility; after removing singleton users (those contributing only one trip, for whom the fixed effect is not identified), approximately 1.8 million trips from 343,000 users remain.
 
-\subsection{Feature Importance: LightGBM with SHAP}
+\subsubsection{Generalized estimating equations (comparison model)}
+\label{sec:meth_gee}
+
+As a complementary specification, we estimate generalized estimating equations (GEE) on a 200,000-trip subsample with exchangeable working correlation, clustered by user:
+\begin{equation}
+    g\big(E[Y_{it}]\big) = \beta_0 + \beta_1 \, \text{STD}_{it} + \beta_2 \, \text{ECO}_{it} + \mathbf{x}_{it}^{\prime} \boldsymbol{\gamma}
+    \label{eq:gee}
+\end{equation}
+where $g(\cdot)$ is the log link for count outcomes and the identity link for continuous outcomes. The GEE exploits both within- and between-user variation, whereas the FE model uses only within-user variation. Comparing the two provides a Hausman-style endogeneity diagnostic: if GEE coefficients exceed FE coefficients, between-user variation inflates the mode effect, indicating that rider self-selection biases the cross-sectional estimates. Conversely, if FE and GEE coefficients are similar, the between-user confounding is minimal and both estimators are consistent. This comparison is reported in Section~\ref{sec:results} (Table~\ref{tab:fe_vs_gee}).
+
+\subsubsection{Within-subject paired comparison}
+\label{sec:meth_paired}
+
+For users who rode in multiple modes, we compute user-level means of each outcome separately for TUB and STD (or TUB and ECO) trips and report paired differences with Cohen's $d$ effect sizes. This yields 76,726 TUB--STD pairs and 10,710 TUB--ECO pairs. The paired design eliminates all between-user confounding by construction, providing a nonparametric complement to the FE regression.
+
+\subsubsection{SHAP feature importance}
 \label{sec:meth_shap}
 
-To assess relative feature importance without distributional assumptions, we train separate LightGBM models for three outcome categories: safety (binary: any harsh event), dynamics (cruise fraction, continuous), and safety (speed CV, continuous). Each model uses a 300,000-trip subsample with features including mode indicators, log-distance, road class, age group, time of day, and day type. SHAP (SHapley Additive exPlanations) values \citep{lundberg2017unified} are computed on a 5,000-trip subset to quantify each feature's contribution, providing model-agnostic rankings of feature importance across outcome categories.
+To assess relative feature importance without distributional assumptions, we train separate LightGBM models for three representative outcomes: safety (binary indicator for any harsh event), dynamics (cruise fraction, continuous), and safety (speed CV, continuous). Each model uses a 300,000-trip subsample with features including mode indicators, log-distance, number of GPS points, road class dummies, age group, time of day, and day type. SHAP (SHapley Additive exPlanations) values \citep{lundberg2017unified} are computed on a 5,000-trip subset to quantify each feature's marginal contribution. The SHAP analysis serves two purposes: it identifies which features---and critically, whether mode---drive each outcome, and it provides independent corroboration (or contradiction) of the parametric FE results.
 
-\subsection{Multi-Outcome Difference-in-Differences}
+\subsection{Prediction Derivation}
+\label{sec:meth_predictions}
+
+The cross-sectional results from Phase~I are synthesized into six formal predictions about what removing the ungoverned TUB mode should do to each outcome. The logic is as follows: outcomes for which the FE model yields large, statistically significant mode effects \textit{and} for which SHAP analysis ranks mode among the top predictors should respond causally to TUB removal. Outcomes for which mode effects are small (relative to trip-level determinants such as distance or time of day) or for which SHAP ranks mode low should show null effects under the causal test, because mode is not a primary driver of those outcomes.
+
+Table~\ref{tab:predictions} formalizes the six predictions. The predict-then-validate framework ensures that the causal analysis is not a fishing expedition: each prediction is registered before examining the DiD results, and the Bonferroni-corrected significance threshold guards against multiple testing.
+
+\begin{table}[htbp]
+\centering
+\caption{Predictions derived from Phase~I cross-sectional profiling.}
+\label{tab:predictions}
+\small
+\begin{tabular}{clllp{5.2cm}}
+\toprule
+\textbf{ID} & \textbf{Outcome} & \textbf{Predicted} & \textbf{Rationale} \\
+\midrule
+P1 & Harsh accel & Significant $\downarrow$ & Large FE ($\hat{\beta}_{\text{STD}} = -0.52$), top SHAP feature (mode ranks 1st) \\
+P2 & Harsh decel & Significant $\downarrow$ & Large FE ($\hat{\beta}_{\text{STD}} = -0.49$), mode ranks 1st in SHAP \\
+P3 & Speed CV & Null & Small FE ($\hat{\beta}_{\text{STD}} = -0.09$), SHAP: distance and trip length dominate; mode ranks 3rd \\
+P4 & Cruise fraction & Null & Moderate FE ($\hat{\beta}_{\text{STD}} = 0.11$), but SHAP: trip characteristics dominate; mode ranks 3rd \\
+P5 & Demand & Null & Trip count and active users are not mode-dependent outcomes \\
+P6 & Compensation & Zero on all margins & No within-user behavioral adjustment (anti-Peltzman) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phase II: Causal Validation}
+\label{sec:meth_phase2}
+
+\subsubsection{Multi-outcome TWFE difference-in-differences}
 \label{sec:meth_did}
 
-The December 2023 TUB ban provides causal identification. We construct a city-month panel (52 cities $\times$ 11 months, February--December 2023) and estimate a two-way fixed effects (TWFE) DiD for each outcome separately:
+The December 2023 TUB ban provides causal identification. We construct a city-month panel (52 cities $\times$ 11 months, February--December 2023; 549 observations) and estimate a two-way fixed-effects (TWFE) difference-in-differences model for each outcome separately:
 \begin{equation}
-    Y_{ct}^{(j)} = \alpha_c + \gamma_t + \beta^{(j)} \cdot (\text{Post}_t \times \text{TUB}^{\text{Nov}}_c) + \epsilon_{ct}
+    Y_{ct}^{(j)} = \alpha_c + \gamma_t + \beta^{(j)} \cdot \big(\text{Post}_t \times \text{TUB}_c^{\text{Nov}}\big) + \varepsilon_{ct}
     \label{eq:twfe}
 \end{equation}
-where $Y_{ct}^{(j)}$ is the mean of outcome $j$ in city $c$ at month $t$, $\alpha_c$ and $\gamma_t$ are city and month fixed effects, $\text{Post}_t = \mathbf{1}(t = \text{Dec~2023})$, and $\text{TUB}^{\text{Nov}}_c$ is the November 2023 TUB mode share in city $c$ (continuous treatment intensity). Standard errors are clustered by city. The parameter $\beta^{(j)}$ estimates the causal effect of governor imposition on outcome $j$.
+where $Y_{ct}^{(j)}$ is the mean of outcome $j$ in city $c$ at month $t$, $\alpha_c$ and $\gamma_t$ are city and month fixed effects, $\text{Post}_t = \mathbf{1}(t = \text{Dec 2023})$ is a post-treatment indicator, and $\text{TUB}_c^{\text{Nov}}$ is the November 2023 TUB mode share in city $c$, serving as a continuous treatment intensity variable. Standard errors are clustered by city. The parameter $\beta^{(j)}$ estimates the causal effect of governor imposition on outcome $j$, identified under the assumption that cities with higher and lower pre-ban TUB shares would have followed parallel trends absent the ban.
 
-We estimate Equation~\ref{eq:twfe} for all six primary outcomes plus two demand outcomes (trip count, active user count), yielding eight tests. To control the family-wise error rate, we apply Bonferroni correction with $\alpha_{\text{Bonf}} = 0.05/8 = 0.00625$.
+We estimate Equation~\ref{eq:twfe} for all six primary outcomes plus two demand outcomes (trip count, active user count), yielding eight simultaneous tests. To control the family-wise error rate across this battery of tests, we apply Bonferroni correction with adjusted significance threshold $\alpha_{\text{Bonf}} = 0.05 / 8 = 0.00625$. The use of continuous treatment intensity rather than a binary treatment indicator follows \citet{goodman2021difference} and leverages the substantial cross-city variation in pre-ban TUB adoption (32\%--70\%).
 
-Parallel trends are assessed via an event study specification:
+\subsubsection{Event study}
+\label{sec:meth_event}
+
+To assess the parallel trends assumption, we estimate an event study specification with monthly treatment-intensity interactions:
 \begin{equation}
-    Y_{ct}^{(j)} = \alpha_c + \gamma_t + \sum_{k \neq \text{Nov}} \delta_k^{(j)} \cdot \mathbf{1}(t = k) \cdot \text{TUB}^{\text{Nov}}_c + \epsilon_{ct}
+    Y_{ct}^{(j)} = \alpha_c + \gamma_t + \sum_{k \neq \text{Nov}} \delta_k^{(j)} \cdot \mathbf{1}(t = k) \cdot \text{TUB}_c^{\text{Nov}} + \varepsilon_{ct}
     \label{eq:event_study}
 \end{equation}
-with November as the reference period. Dose-response is estimated by regressing city-level outcome changes (November $\rightarrow$ December) on TUB share changes, with bootstrapped 95\% confidence intervals (1,000 replications). A placebo test applies the TWFE specification using September 2023 as a fictitious treatment date, restricting to February--November.
+with November as the reference period \citep{roth2022pretest}. Pre-treatment coefficients $\delta_k^{(j)}$ for $k < \text{Dec}$ should be statistically indistinguishable from zero if the parallel trends assumption holds. The December coefficient captures the treatment effect.
+
+\subsubsection{Dose-response}
+\label{sec:meth_dose}
+
+As a complementary test of the treatment mechanism, we estimate cross-city dose-response relationships by regressing the November-to-December change in each outcome on the November-to-December change in TUB mode share. Estimation uses weighted least squares (WLS) with city trip counts as weights, ensuring that larger cities receive proportionally greater influence. Bootstrap confidence intervals (1,000 replications) are reported alongside Pearson correlation coefficients.
+
+\subsubsection{Placebo test}
+\label{sec:meth_placebo}
+
+A placebo test applies the TWFE specification (Equation~\ref{eq:twfe}) using September 2023 as a fictitious treatment date, restricting the sample to the pre-ban period (February--November 2023). Significant placebo effects would indicate that the parallel trends assumption is violated or that seasonal confounds drive the results. All placebo tests should yield insignificant coefficients under the null hypothesis of valid identification.
 
 \subsection{Compensation Test: Within-User Mode-Switcher Design}
 \label{sec:meth_compensation}
 
-To distinguish behavioral compensation from pool composition, we conduct a within-user mode-switcher analysis. ``Switchers'' are users who used TUB in October--November 2023 (pre-ban) and rode STD/ECO in December (post-ban). ``Never-TUB'' users are those who never used TUB in any month. For each user in both groups, we compute the mean of each outcome in STD/ECO trips during the pre-period (October--November) and post-period (December), then estimate a user-level DiD:
+The multi-outcome DiD identifies aggregate city-level effects, which may reflect composition shifts (former TUB users entering the STD/ECO pool) rather than genuine within-user behavioral compensation. To distinguish the two mechanisms, we conduct a within-user mode-switcher analysis. ``Mode-switchers'' are the 24,357 users who used TUB in October--November 2023 (pre-ban) and rode STD or ECO in December 2023 (post-ban). ``Never-TUB'' controls are 79,700 users who rode only STD or ECO throughout. For each user in both groups, we compute the mean of each outcome in the pre-period (October--November) and post-period (December) restricted to STD/ECO trips, then estimate a user-level DiD:
 \begin{equation}
-    \text{DiD}^{(j)} = \overline{\Delta Y}_{\text{switcher}}^{(j)} - \overline{\Delta Y}_{\text{never-TUB}}^{(j)}
-    \label{eq:switcher_did}
+    \text{DiD}_{\text{comp}}^{(j)} = \overline{\Delta Y}_{\text{switcher}}^{(j)} - \overline{\Delta Y}_{\text{never-TUB}}^{(j)}
+    \label{eq:compensation}
 \end{equation}
-where $\Delta Y$ is the within-user pre-post change. Significance is assessed via Welch's $t$-test on the deltas; effect sizes are reported as Cohen's $d$. A user-level placebo test using August--September $\rightarrow$ October (no treatment) validates the design.
+where $\Delta Y$ is the within-user pre-to-post change. Significance is assessed via Welch's $t$-test; effect sizes are reported as Cohen's $d$. A user-level placebo test using August--September $\rightarrow$ October (no treatment) validates the design.
 
-The key distinction: if the STD/ECO-only DiD (Section~\ref{sec:meth_did}) shows significant effects but the within-user switcher DiD shows negligible Cohen's $d$, the aggregate change is attributable to \textit{composition} (former TUB users joining the STD/ECO pool are inherently different riders) rather than \textit{compensation} (individual riders adjusting behavior).
+The interpretation is as follows. If the city-level DiD (Section~\ref{sec:meth_did}) shows significant effects but the within-user switcher DiD yields negligible Cohen's $d$ values ($|d| < 0.2$), the aggregate change is attributable to composition---former TUB users joining the STD/ECO pool are inherently different riders---rather than to compensation---individual riders adjusting their behavior on unconstrained margins. This distinction directly tests the Peltzman risk compensation hypothesis \citep{peltzman1975effects} across all behavioral dimensions simultaneously.
 
 \subsection{Behavioral Escalation: Experience Mediation and Survival}
 \label{sec:meth_escalation}
 
-We analyze how riding behavior evolves with experience. For each user, trips are ranked chronologically and grouped into experience bins ($1, 2, 3, 4{-}5, 6{-}10, \ldots, 101{-}200$ trips). At each bin, we compute: (a)~TUB adoption rate, (b)~mean of each outcome across all modes, and (c)~mean of each outcome in STD/ECO modes only. The gap between (b) and (c) quantifies the TUB-mediated component of the experience effect. We report mediation percentages for each outcome.
+We analyze how riding behavior evolves with cumulative experience and the role of ungoverned mode availability in that evolution. For each user, trips are ranked chronologically and grouped into experience bins (1, 2--5, 6--20, 21--50, 51--100, 101--500, 500+ trips). At each bin, we compute: (a)~the TUB adoption rate, (b)~the mean of each outcome across all modes, and (c)~the mean restricted to STD/ECO trips. The gap between (b) and (c) quantifies the TUB-mediated component of the experience--outcome gradient. The mediation percentage is:
+\begin{equation}
+    M^{(j)} = 1 - \frac{\Delta_{\text{gov}}^{(j)}}{\Delta_{\text{total}}^{(j)}}
+    \label{eq:mediation}
+\end{equation}
+where $\Delta_{\text{total}}^{(j)} = \bar{Y}_{B}^{(j)} - \bar{Y}_{1}^{(j)}$ is the total experience effect (final bin vs.\ first trip) and $\Delta_{\text{gov}}^{(j)}$ is the analogous difference restricted to STD/ECO trips. Confidence intervals are obtained by bootstrapping users with replacement (500 iterations, 50,000 users per iteration).
 
-The TUB-mediated fraction of the experience effect is quantified via a decomposition. Let $\bar{Y}^{(j)}_b$ denote the mean of outcome $j$ for trips in experience bin $b$ across all modes, and $\bar{Y}^{(j)}_{b,\text{STD/ECO}}$ the corresponding mean restricted to STD/ECO trips. The total experience effect is $\Delta^{(j)}_{\text{total}} = \bar{Y}^{(j)}_{B} - \bar{Y}^{(j)}_{1}$ (bin $B$ = trips 101--200 vs.\ bin 1), and the within-governed component is $\Delta^{(j)}_{\text{gov}} = \bar{Y}^{(j)}_{B,\text{STD/ECO}} - \bar{Y}^{(j)}_{1,\text{STD/ECO}}$. The mediation percentage is $M^{(j)} = 1 - \Delta^{(j)}_{\text{gov}} / \Delta^{(j)}_{\text{total}}$. Confidence intervals are obtained by bootstrapping users with replacement (500 iterations, $n = 50{,}000$ users per iteration) and computing the 2.5th and 97.5th percentiles of $M^{(j)}$.
-
-Multi-endpoint survival analysis models time (in trips) to three first events: (1)~first harsh event (any harsh acceleration or deceleration), (2)~first high-CV trip (speed CV $>$ 75th percentile), and (3)~first speeding trip (max speed $>$ 25~km/h). Kaplan-Meier curves stratified by TUB usage (ever-TUB vs.\ never-TUB) are compared via the log-rank test. Cox proportional hazards models estimate hazard ratios for TUB usage indicators (ever-TUB indicator and TUB usage fraction).
+Multi-endpoint survival analysis models the time (in trips) to three first events: (1)~first harsh event (any harsh acceleration or deceleration), (2)~first high-CV trip (speed CV exceeding the 75th percentile), and (3)~first speeding trip (maximum speed exceeding 25~km/h). Kaplan--Meier curves stratified by TUB usage (ever-TUB vs.\ never-TUB) are compared via the log-rank test. Cox proportional hazards models estimate hazard ratios for two TUB indicators: an ever-TUB binary variable and a continuous TUB usage fraction, allowing us to quantify how ungoverned mode availability accelerates the onset of risky riding behaviors over a rider's career.

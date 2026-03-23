@@ -1,105 +1,134 @@
 \appendix
 
-\section{Supplementary Figures}
+\section{Supplementary Figures and Tables}
 \label{sec:appendix}
+
+\subsection{Behavioral Profiles}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{v2/fig1_radar_behavioral_profile.pdf}
-\caption{Multi-dimensional behavioral profiles by operating mode (TUB, STD, ECO). Values are normalized to [0,1] range for each outcome. TUB mode dominates on harsh events (aggressive riding) while ECO dominates on cruise fraction (stable riding). Speed CV is nearly identical across modes.}
+\includegraphics[width=\textwidth]{v2/fig1_radar_behavioral_profile.png}
+\caption{Multi-dimensional behavioral profiles by operating mode (TUB, STD, ECO). Values are normalized to [0,1] range for each outcome. TUB mode dominates on harsh events (aggressive riding) while ECO dominates on cruise fraction (stable riding). Speed CV is nearly identical across modes, consistent with the small FE effect size (Table~\ref{tab:fe_results}).}
 \label{fig:radar}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{v2/fig2_forest_gee_coefficients.pdf}
-\caption{GEE coefficient forest plot for all primary outcomes (200,000-trip subsample). TUB is the reference mode. Points show estimated coefficients; error bars show 95\% confidence intervals. Safety outcomes (harsh events) show the strongest mode differentiation.}
-\label{fig:forest}
-\end{figure}
+\subsection{SHAP Feature Importance}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.9\textwidth]{v2/fig3_shap_safety_harsh_event.pdf}
-\caption{SHAP summary plot for the harsh event classification model (LightGBM, AUC = 0.734). TUB mode indicator dominates with mean $|\text{SHAP}| = 0.49$, confirming that mode selection is the primary determinant of harsh event occurrence.}
+\includegraphics[width=0.9\textwidth]{v2/fig3_shap_safety_harsh_event.png}
+\caption{SHAP summary plot for the harsh event classification model (LightGBM). The TUB mode indicator dominates with mean $|\text{SHAP}| = 0.49$, followed by ECO ($0.32$), number of speed points ($0.29$), and log-distance ($0.25$). Mode selection is the primary determinant of harsh event occurrence.}
 \label{fig:shap}
 \end{figure}
 
+\subsection{GEE Forest Plot}
+
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{v2/fig4_did_multi_outcome.pdf}
-\caption{Multi-outcome DiD coefficients with Bonferroni correction (KEY FIGURE). Red bars indicate Bonferroni-significant effects; orange bars indicate nominal significance ($p < 0.05$); gray bars indicate non-significant effects. Only harsh acceleration and deceleration survive Bonferroni correction.}
-\label{fig:did_coef}
+\includegraphics[width=\textwidth]{v2/fig2_forest_gee_coefficients.png}
+\caption{GEE coefficient forest plot for all primary outcomes (200,000-trip subsample). TUB is the reference mode. Points show estimated coefficients; error bars show 95\% confidence intervals. Safety outcomes (harsh events) show the strongest mode differentiation; dynamics outcomes (cruise fraction, zero-speed fraction) show weaker but significant effects.}
+\label{fig:forest}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{v2/fig5_demand_response.pdf}
-\caption{Demand response to TUB ban by city treatment intensity. Trip counts and active users indexed to February 2023 baseline, stratified by TUB share quartiles. The December decline is seasonal (all quartiles drop similarly), not treatment-driven.}
-\label{fig:demand}
-\end{figure}
+\subsection{Event Study}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{v2/fig6_compensation_cohens_d.pdf}
-\caption{Compensation test: Cohen's $d$ effect sizes for mode-switcher within-user DiD across all behavioral margins. All effects are negligible ($|d| < 0.2$), indicating zero behavioral compensation on any unconstrained margin.}
-\label{fig:compensation}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{v2/fig7_experience_trajectories.pdf}
-\caption{Experience-mediated behavioral escalation. Left panel: TUB adoption rate by trip number. Right panels: outcome trajectories for all modes (dark line) vs.\ STD/ECO only (blue dashed). The gap between lines quantifies TUB-mediated effects: 57--70\% for safety outcomes, 18--27\% for dynamics.}
-\label{fig:experience}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{v2/fig8_survival_multi_endpoint.pdf}
-\caption{Multi-endpoint Kaplan-Meier survival curves stratified by TUB usage. Left: first harsh event. Center: first high-CV trip (note: TUB is protective due to mechanical speed capping reducing CV). Right: first speeding event (non-TUB users median never reached).}
-\label{fig:survival}
-\end{figure}
-
-\section{Event Study Details}
-\label{sec:appendix_event}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{v2/fig_supp_event_study.pdf}
-\caption{Event study: monthly treatment-intensity interaction coefficients for each outcome (reference: November 2023). The vertical red line indicates the TUB ban (December). Pre-period coefficients are generally close to zero; the December coefficient is the treatment effect.}
+\includegraphics[width=\textwidth]{v2/fig_supp_event_study.png}
+\caption{Event study: monthly treatment-intensity interaction coefficients for each outcome (reference: November 2023). The vertical red line indicates the TUB ban (December). Pre-period coefficients are generally close to zero, supporting the parallel trends assumption. The December coefficient captures the treatment effect reported in Table~\ref{tab:did_results}.}
 \label{fig:event_study}
 \end{figure}
 
-\section{Distributional Treatment Effects}
+\subsection{Demand Response}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{v2/fig5_demand_response.png}
+\caption{Demand response to TUB ban by city treatment intensity. Trip counts and active users indexed to February 2023 baseline, stratified by TUB share quartiles. The December decline is seasonal (all quartiles decline similarly), not treatment-driven, consistent with the null DiD demand results (Table~\ref{tab:did_results}).}
+\label{fig:demand}
+\end{figure}
+
+\subsection{Survival Analysis}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{v2/fig8_survival_multi_endpoint.png}
+\caption{Multi-endpoint Kaplan-Meier survival curves stratified by TUB usage ($n = 127{,}764$ users). Left: first harsh event (TUB median 2 trips vs.\ non-TUB 3 trips). Center: first high-CV trip (TUB is protective; median 10 vs.\ 5 trips). Right: first speeding event (TUB median 7 trips vs.\ non-TUB median not reached).}
+\label{fig:survival}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-endpoint survival analysis results ($n = 127{,}764$ users).}
+\label{tab:survival}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Event type} & \textbf{Event rate} & \textbf{Median (TUB / non-TUB)} & \textbf{Log-rank $\chi^2$} & \textbf{Cox HR} \\
+\midrule
+First harsh event & 93.9\% & 2 / 3 trips & 9,121 & 2.13$^a$ \\
+First high-CV trip & 93.0\% & 10 / 5 trips & 5,402 & 0.80$^{a,*}$ \\
+First speeding & 66.1\% & 7 / $\infty$ trips & 60,963 & 5.73$^{b}$ \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^a$HR for tub\_frac (continuous, 0--1 scale). $^b$HR for ever\_tub (binary); tub\_frac HR $= 8.13$.} \\
+\multicolumn{5}{l}{\footnotesize $^*$Protective: TUB users take longer to reach high-CV events (mechanical, not behavioral).} \\
+\multicolumn{5}{l}{\footnotesize $\infty$ = median not reached ($>$50\% of non-TUB users never speed). All log-rank $p < 0.001$.} \\
+\multicolumn{5}{l}{\footnotesize C-index: first harsh $= 0.618$; first high-CV $= 0.578$; first speeding $= 0.819$.} \\
+\multicolumn{5}{l}{\footnotesize Schoenfeld residual tests: PH violations for tub\_frac in all models ($p < 0.001$;} \\
+\multicolumn{5}{l}{\footnotesize $\rho = -0.05$ to $-0.15$), indicating HRs attenuate over the trip sequence.} \\
+\end{tabular}
+\end{table}
+
+\subsection{Distributional TWFE DiD}
 \label{sec:appendix_dist_twfe}
 
-To examine whether the TUB ban's causal effects are concentrated at particular points of the outcome distribution, we extend the TWFE DiD (Equation~\ref{eq:twfe}) to city-month quantile summaries. For each city $c$ and month $t$, we compute the 25th, 50th, 75th, and 90th percentiles of each outcome across all trips, then estimate separate TWFE models at each quantile:
+To examine whether the TUB ban's causal effects are concentrated at particular points of the outcome distribution, we extend the TWFE DiD (Equation~\ref{eq:twfe}) to city-month quantile summaries. For each city $c$ and month $t$, we compute the 25th, 50th, 75th, and 90th percentiles of each outcome, then estimate separate TWFE models at each quantile:
 \begin{equation}
     Q_{ct}^{(j,\tau)} = \alpha_c^{(\tau)} + \gamma_t^{(\tau)} + \beta^{(j,\tau)} \cdot (\text{Post}_t \times \text{TUB}^{\text{Nov}}_c) + \epsilon_{ct}^{(\tau)}
     \label{eq:dist_twfe}
 \end{equation}
-where $Q_{ct}^{(j,\tau)}$ is the $\tau$-th percentile of outcome $j$ in city $c$ at month $t$, with $\tau \in \{0.25, 0.50, 0.75, 0.90\}$. Standard errors are clustered by city.
+where $Q_{ct}^{(j,\tau)}$ is the $\tau$-th percentile of outcome $j$ in city $c$ at month $t$, with $\tau \in \{0.25, 0.50, 0.75, 0.90\}$. This approach estimates treatment effects at different points of the \textit{city-level} outcome distribution. It is not a formal unconditional quantile treatment effect (QTE) estimator in the sense of \citet{firpo2009unconditional}; the city-level aggregation provides a descriptive complement to the mean-level DiD.
 
-This approach estimates treatment effects at different points of the \textit{city-level} outcome distribution. It is \textit{not} a formal unconditional quantile treatment effect (QTE) estimator in the sense of \citet{firpo2009unconditional}, which requires individual-level data and recentered influence function (RIF) regressions. The city-level aggregation provides a descriptive complement to the mean-level DiD by revealing distributional heterogeneity in treatment effects.
-
-Figure~\ref{fig:dist_twfe} presents the results. Mean speed exhibits strong distributional heterogeneity: the TUB ban reduces the 90th percentile by $-3.08$~km/h ($p < 10^{-16}$) but affects the 25th percentile by only $-0.75$~km/h (not significant, $p = 0.31$). The effect magnitude increases monotonically across quantiles ($\hat{\beta}_{p25} = -0.75^{\text{ns}}$, $\hat{\beta}_{p50} = -1.22^{*}$, $\hat{\beta}_{p75} = -1.93^{***}$, $\hat{\beta}_{p90} = -3.08^{***}$), though the lowest quantile is not individually significant. This gradient indicates that speed governors disproportionately compress the dangerous right tail of the speed distribution.
-
-Cruise fraction reveals a hidden tail effect: the mean treatment effect is indistinguishable from zero ($\hat{\beta} = 0.04$, $p = 0.17$), but the 90th percentile shows a substantial positive shift ($\hat{\beta}_{p90} = +0.36$, $p < 10^{-7}$). The TUB ban forces high-speed trips into governed modes, dramatically increasing cruising behavior at the right tail.
-
-Speed CV and zero-speed fraction are null at all quantiles, confirming the mean-level findings. Harsh event counts are ill-suited for distributional analysis because the city-month distributions are highly zero-inflated: the 25th and 50th percentiles are identically zero across virtually all cities and months, leaving no variation for the TWFE estimator at these quantiles. The mean-level effects nevertheless remain significant ($p < 0.001$ for both harsh acceleration and deceleration), as these are driven by changes in the upper tail of the count distribution.
+Mean speed exhibits strong distributional heterogeneity: $\hat{\beta}_{p90} = -3.08$~km/h ($p < 10^{-16}$) versus $\hat{\beta}_{p25} = -0.75$~km/h (not significant, $p = 0.31$). The monotonically increasing effect magnitude ($\hat{\beta}_{p25} = -0.75^{\text{ns}}$, $\hat{\beta}_{p50} = -1.22^{*}$, $\hat{\beta}_{p75} = -1.93^{***}$, $\hat{\beta}_{p90} = -3.08^{***}$) indicates that speed governors disproportionately compress the dangerous right tail of the speed distribution. Cruise fraction reveals a hidden tail effect: the mean treatment effect is null ($p = 0.17$), but $\hat{\beta}_{p90} = +0.36$ ($p < 10^{-7}$). Speed CV and zero-speed fraction are null at all quantiles.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{v2/fig_qte_exploration.pdf}
-\caption{Distributional TWFE DiD: treatment effect coefficients by quantile for six behavioral outcomes. Each panel shows the TWFE DiD coefficient ($\hat{\beta}^{(j,\tau)}$) at the mean and four quantiles (p25, p50, p75, p90) of the city-month distribution. Error bars show 95\% confidence intervals (cluster-robust SEs). Mean speed shows effects increasing monotonically in magnitude across upper quantiles; cruise fraction reveals a large positive effect at the 90th percentile despite a null mean effect.}
+\includegraphics[width=\textwidth]{v2/fig_qte_exploration.png}
+\caption{Distributional TWFE DiD: treatment effect coefficients by quantile for six behavioral outcomes. Each panel shows the TWFE DiD coefficient ($\hat{\beta}^{(j,\tau)}$) at the mean and four quantiles (p25, p50, p75, p90). Error bars show 95\% CIs (cluster-robust SEs). Mean speed shows effects increasing monotonically across upper quantiles; cruise fraction reveals a large positive effect at p90 despite a null mean effect.}
 \label{fig:dist_twfe}
 \end{figure}
 
-\section{Outcome Distributions}
-\label{sec:appendix_dist}
+\subsection{Outcome Distributions}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{v2/fig_supp_distributions.pdf}
-\caption{Violin plots of outcome distributions by operating mode (50,000 trips per mode). Black line: mean; white line: median. Harsh event distributions are highly right-skewed; cruise fraction and zero-speed fraction are approximately beta-distributed.}
+\includegraphics[width=\textwidth]{v2/fig_supp_distributions.png}
+\caption{Violin plots of outcome distributions by operating mode (50,000 trips per mode). Black line: mean; white line: median. Harsh event distributions are highly right-skewed with many zeros; cruise fraction and zero-speed fraction are approximately beta-distributed.}
 \label{fig:distributions}
 \end{figure}
+
+\subsection{Bootstrap Mediation Confidence Intervals}
+
+\begin{table}[htbp]
+\centering
+\caption{Bootstrap mediation analysis: percentage of experience-outcome gradient mediated by TUB adoption (500 iterations, user-level resampling).}
+\label{tab:mediation}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Outcome} & \textbf{Mediated \%} & \textbf{SE} & \textbf{95\% CI lower} & \textbf{95\% CI upper} \\
+\midrule
+\multicolumn{5}{l}{\textit{Safety}} \\
+Harsh accel count & 70.0 & 2.5 & 65.3 & 74.8 \\
+Mean speed & 63.2 & 1.9 & 58.2 & 66.0 \\
+Harsh decel count & 57.0 & 1.8 & 53.4 & 60.4 \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Dynamics}} \\
+Speed CV & 26.0 & 1.7 & 22.7 & 29.4 \\
+Cruise fraction & 20.6 & 1.1 & 18.5 & 22.8 \\
+Zero-speed frac. & 18.4 & 1.4 & 15.5 & 20.8 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Safety mediation 57--70\% $\gg$ dynamics mediation 18--27\%. All CIs exclude zero.} \\
+\multicolumn{5}{l}{\footnotesize Lower bound of harsh accel CI (65.3\%) exceeds upper bound of highest dynamics outcome (29.4\%).} \\
+\end{tabular}
+\end{table}
