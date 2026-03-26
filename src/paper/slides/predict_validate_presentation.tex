@@ -272,9 +272,40 @@ Zero-speed frac. & OLS FE & $-0.041$ & 0.001 & $-0.047$ & 0.001 \\
 \scriptsize All $p < 0.001$. TUB = reference. 1.8M trips, 343K users. SEs clustered by user.
 \end{frame}
 
-\begin{frame}{Fixed Effects vs.\ Generalized Estimating Equations}
+\begin{frame}{Why Two Models? FE vs.\ GEE}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Fixed Effects (FE)} --- within-user only:
+\vspace{-0.2cm}
+$$Y_{it} = \alert{\alpha_i} + \beta_1 \text{STD}_{it} + \beta_2 \text{ECO}_{it} + \mathbf{x}_{it}'\boldsymbol{\gamma} + \varepsilon_{it}$$
+\vspace{-0.4cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $\alpha_i$ absorbs all time-invariant user traits
+    \item Compares \textit{same rider} across modes
+    \item Removes self-selection bias
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Generalized Estimating Eqs (GEE)} --- population-average:
+\vspace{-0.2cm}
+$$g\big(E[Y_{it}]\big) = \beta_0 + \beta_1 \text{STD}_{it} + \beta_2 \text{ECO}_{it} + \mathbf{x}_{it}'\boldsymbol{\gamma}$$
+\vspace{-0.4cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item No user-specific intercept
+    \item Pools within- + between-user variation
+    \item Adjusts SEs for clustering, but does \alert{not} remove unobserved confounders
+\end{itemize}
+\end{columns}
+
+\vspace{0.2cm}
+\begin{block}{Key difference}
 \small
-\textbf{FE} = within-user only \quad \textbf{GEE} = within- + between-user
+\textbf{No $\alpha_i$ in GEE} $\Rightarrow$ risk-seeking riders who choose TUB inflate the mode effect.\\
+Comparing FE vs.\ GEE serves as a \textbf{Hausman-style endogeneity diagnostic}.
+\end{block}
+\end{frame}
+
+\begin{frame}{FE vs.\ GEE Results: Diagnosing Self-Selection}
 \vspace{-0.1cm}
 \begin{columns}[T]
 \column{0.46\textwidth}
@@ -301,8 +332,8 @@ Zero-speed & $-0.01$ & $-0.04$ & $+416$\% \\
 \column{0.50\textwidth}
 \textbf{Hausman-style diagnostic:}
 \begin{itemize}\setlength\itemsep{1pt}
-    \item Safety \alert{attenuates} $\rightarrow$ risk-seekers select TUB
-    \item Dynamics \alert{amplifies} $\rightarrow$ heterogeneity masks within-user effect
+    \item Safety \alert{attenuates} $\rightarrow$ risk-seekers select TUB, inflating GEE
+    \item Dynamics \alert{amplifies} $\rightarrow$ between-user heterogeneity masks within-user effect
     \item Mean speed: 56\% attenuation = strongest self-selection
 \end{itemize}
 
