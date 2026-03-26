@@ -461,32 +461,31 @@ $\varepsilon_{ct}$ & Error term, clustered by city
 \end{frame}
 
 \begin{frame}{DiD Results: Selective Causal Response}
-\vspace{-0.1cm}
+\vspace{-0.2cm}
 \begin{table}
 \centering
 \footnotesize
-\begin{tabular}{lrrrl}
+\begin{tabular}{lrrrll}
 \toprule
-\textbf{Outcome} & $\hat{\beta}$ & SE & $p$ & \textbf{Verdict} \\
+\textbf{Outcome} & $\hat{\beta}$ & SE & $p$ & \textbf{Dose--resp.\ $r$} & \textbf{Verdict} \\
 \midrule
-\multicolumn{5}{l}{\textit{Safety}} \\
-Harsh accel & $-0.156$ & 0.046 & 0.0006 & \textcolor{bonfsig}{\textbf{Bonf.\ significant}} \\
-Harsh decel & $-0.190$ & 0.046 & $<$0.001 & \textcolor{bonfsig}{\textbf{Bonf.\ significant}} \\
-Speed CV & $-0.004$ & 0.033 & 0.906 & \textcolor{nullgray}{Null} \\
+\multicolumn{6}{l}{\textit{Safety}} \\
+Harsh accel & $-0.156$ & 0.046 & 0.0006 & 0.561 & \textcolor{bonfsig}{\textbf{Bonf.\ sig.}} \\
+Harsh decel & $-0.190$ & 0.046 & $<$0.001 & 0.621 & \textcolor{bonfsig}{\textbf{Bonf.\ sig.}} \\
+Speed CV & $-0.004$ & 0.033 & 0.906 & --- & \textcolor{nullgray}{Null} \\
 \addlinespace
-\multicolumn{5}{l}{\textit{Demand}} \\
-Trip count & $+34{,}753$ & 36,706 & 0.344 & \textcolor{nullgray}{Null} \\
-Active users & $+7{,}169$ & 5,419 & 0.186 & \textcolor{nullgray}{Null} \\
+\multicolumn{6}{l}{\textit{Demand}} \\
+Trip count & $+34{,}753$ & 36,706 & 0.344 & --- & \textcolor{nullgray}{Null} \\
+Active users & $+7{,}169$ & 5,419 & 0.186 & --- & \textcolor{nullgray}{Null} \\
 \addlinespace
-\multicolumn{5}{l}{\textit{Dynamics}} \\
-Cruise fraction & $+0.043$ & 0.031 & 0.171 & \textcolor{nullgray}{Null} \\
-Zero-speed frac. & $+0.006$ & 0.015 & 0.687 & \textcolor{nullgray}{Null} \\
+\multicolumn{6}{l}{\textit{Dynamics}} \\
+Cruise frac. & $+0.043$ & 0.031 & 0.171 & $-0.516$ & \textcolor{nullgray}{Null} \\
+Zero-speed & $+0.006$ & 0.015 & 0.687 & --- & \textcolor{nullgray}{Null} \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\vspace{0.2cm}
-Bonferroni threshold: $\alpha = 0.05/8 = 0.00625$. City-clustered SEs.
+\vspace{-0.1cm}
+\scriptsize Bonferroni: $\alpha = 0.05/8 = 0.00625$. City-clustered SEs. Dose--response $r$: correlation between city-level TUB share change and outcome change (50 cities).
 \end{frame}
 
 \begin{frame}{Two Robustness Checks: What and Why}
@@ -509,35 +508,60 @@ Bonferroni threshold: $\alpha = 0.05/8 = 0.00625$. City-clustered SEs.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Robustness Results}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\textbf{Dose--response} (50 cities)
-\begin{itemize}\setlength\itemsep{1pt}
-    \item Harsh decel: $r = 0.621$ ($p < 10^{-6}$)
-    \item Harsh accel: $r = 0.561$ ($p < 10^{-5}$)
-    \item Cruise frac: $r = -0.516$ ($p < 10^{-4}$)
-    \item Mean speed: $r = 0.567$ ($p < 10^{-5}$)
-\end{itemize}
-\vspace{0.2cm}
-$\Rightarrow$ \alert{Monotonic}: more TUB lost = larger safety gain
+\begin{frame}{Dose--Response: Effect Proportional to Treatment}
+\vspace{-0.1cm}
+\textit{Cities that lost more TUB should show larger effects.}
 
-\column{0.5\textwidth}
-\textbf{Placebo} (Sep 2023 fictitious ban)
-\begin{itemize}\setlength\itemsep{1pt}
-    \item Harsh accel: $p = 0.141$
-    \item Harsh decel: $p = 0.325$
-    \item Speed CV: $p = 0.319$
-    \item Cruise frac: $p = 0.874$
-    \item Zero-speed: $p = 0.322$
-    \item Mean speed: $p = 0.245$
+\vspace{0.1cm}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & \textbf{$r$} & \textbf{$p$} & \textbf{Interpretation} \\
+\midrule
+Harsh decel & $0.621$ & $< 10^{-6}$ & Strong positive \\
+Harsh accel & $0.561$ & $< 10^{-5}$ & Strong positive \\
+Mean speed & $0.567$ & $< 10^{-5}$ & Strong positive \\
+Cruise frac. & $-0.516$ & $< 10^{-4}$ & Strong negative (more cruising) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.05cm}
+\small
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $r$: Pearson correlation between city-level $\Delta$TUB share and $\Delta$outcome (50 cities, WLS)
+    \item \alert{Monotonic}: larger TUB loss $=$ proportionally larger safety gains
+    \item Rules out coincidence --- the treatment \textit{mechanism} drives the effect
 \end{itemize}
-\vspace{0.2cm}
-$\Rightarrow$ \alert{All null} --- parallel trends hold
-\end{columns}
+\end{frame}
+
+\begin{frame}{Placebo Test: No Spurious Effects}
+\textit{Re-run the exact same DiD pretending September 2023 was the ban date.}\\
+\textit{Use Feb--Nov data only (pre-ban period). If significant $\Rightarrow$ method is flawed.}
+
+\vspace{0.3cm}
+\begin{table}
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & $\hat{\beta}_{\text{placebo}}$ & $p$ & \textbf{Result} \\
+\midrule
+Harsh accel & $+0.035$ & 0.141 & \textcolor{confirmgreen}{Pass} \\
+Harsh decel & $+0.031$ & 0.325 & \textcolor{confirmgreen}{Pass} \\
+Speed CV & --- & 0.319 & \textcolor{confirmgreen}{Pass} \\
+Cruise frac. & --- & 0.874 & \textcolor{confirmgreen}{Pass} \\
+Zero-speed frac. & --- & 0.322 & \textcolor{confirmgreen}{Pass} \\
+Mean speed & $-0.588$ & 0.245 & \textcolor{confirmgreen}{Pass} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \vspace{0.2cm}
-\centering\small Both passing $\Rightarrow$ Dec 2023 TUB ban, not seasonality or confounders, drove the results.
+\alert{All 6 null} (all $p > 0.14$) --- no pre-existing trends or seasonal confounders.\\
+The Dec 2023 effects are real, not artifacts.
 \end{frame}
 
 % ============================================================
