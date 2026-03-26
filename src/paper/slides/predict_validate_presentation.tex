@@ -272,6 +272,39 @@ Zero-speed frac. & OLS FE & $-0.041$ & 0.001 & $-0.047$ & 0.001 \\
 \scriptsize All $p < 0.001$. TUB = reference. 1.8M trips, 343K users. SEs clustered by user.
 \end{frame}
 
+\begin{frame}{Why Poisson FE vs.\ OLS FE?}
+\vspace{-0.1cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{OLS FE} --- continuous outcomes:
+\vspace{-0.3cm}
+$$Y_{it} = \alpha_i + \mathbf{x}_{it}'\boldsymbol{\beta} + \varepsilon_{it}$$
+\vspace{-0.5cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $Y$: speed CV, cruise frac, zero-speed frac
+    \item $\beta$ = change in $Y$ per unit change in $X$
+    \item STD $= -0.089$: switching TUB $\rightarrow$ STD reduces speed CV by 0.089
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Poisson FE} --- count outcomes:
+\vspace{-0.3cm}
+$$\log E[Y_{it}] = \alpha_i + \mathbf{x}_{it}'\boldsymbol{\beta}$$
+\vspace{-0.5cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $Y$: harsh accel/decel counts (0, 1, 2, \ldots)
+    \item $\beta$ = change in $\log$ expected count
+    \item STD $= -0.520$: $e^{-0.52} = 0.59$ $\Rightarrow$ \textbf{41\% fewer} harsh accel events
+\end{itemize}
+\end{columns}
+
+\vspace{0.2cm}
+\begin{block}{\small Why not OLS for counts?}
+\small
+Counts are non-negative, right-skewed, with many zeros. OLS can predict negative values. Poisson respects the data-generating process via the log link.
+\end{block}
+\end{frame}
+
 \begin{frame}{Why Two Models? FE vs.\ GEE}
 \begin{columns}[T]
 \column{0.48\textwidth}
