@@ -426,17 +426,38 @@ P6 & Compensation & Zero within-user & --- & \textcolor{nullgray}{Zero on all ma
 % ============================================================
 
 \begin{frame}{Multi-Outcome TWFE Difference-in-Differences}
-\vspace{-0.4cm}
-$$Y_{ct}^{(j)} = \alpha_c + \gamma_t + \beta^{(j)} \cdot \big(\text{Post}_t \times \text{TUB}_c^{\text{Nov}}\big) + \varepsilon_{ct}$$
-\vspace{-0.6cm}
+\vspace{-0.3cm}
+$$Y_{ct}^{(j)} = \alpha_c + \gamma_t + \beta^{(j)} \cdot \big(\underbrace{\text{Post}_t}_{\text{Dec 2023?}} \times \underbrace{\text{TUB}_c^{\text{Nov}}}_{\text{treatment dose}}\big) + \varepsilon_{ct}$$
+\vspace{-0.5cm}
+
+\footnotesize
+\begin{tabular}{lp{10.5cm}}
+$Y_{ct}^{(j)}$ & Mean of outcome $j$ in city $c$ at month $t$ \quad (e.g., $j =$ harsh accel) \\[2pt]
+$\alpha_c$ & \textbf{City fixed effect} --- absorbs time-invariant city differences (size, infrastructure) \\[2pt]
+$\gamma_t$ & \textbf{Month fixed effect} --- absorbs seasonal trends common to all cities \\[2pt]
+$\text{Post}_t$ & $= 1$ if $t =$ Dec 2023 (post-ban), $= 0$ otherwise \\[2pt]
+$\text{TUB}_c^{\text{Nov}}$ & Nov 2023 TUB mode share in city $c$ (32--70\%); \textbf{continuous} treatment dose \\[2pt]
+$\beta^{(j)}$ & \alert{Causal effect} of governor imposition on outcome $j$ \\[2pt]
+$\varepsilon_{ct}$ & Error term, clustered by city
+\end{tabular}
+
+\vspace{0.1cm}
+\scriptsize
+\textbf{TWFE} = Two-Way Fixed Effects ($\alpha_c + \gamma_t$). \quad \textbf{DiD} = the $\text{Post} \times \text{TUB share}$ interaction identifies the effect by comparing high- vs.\ low-TUB cities before vs.\ after the ban.
+\end{frame}
+
+\begin{frame}{DiD Results: Coefficient Plot}
+\vspace{-0.2cm}
 \begin{itemize}\setlength\itemsep{0pt}
-    \item 52 cities $\times$ 11 months = 549 obs; continuous treatment: Nov TUB share (32--70\%)
-    \item Simultaneous treatment $\Rightarrow$ no staggered-adoption bias (Goodman-Bacon, 2021)
+    \item 52 cities $\times$ 11 months = 549 obs; simultaneous ban $\Rightarrow$ no staggered-adoption bias
+    \item Bonferroni correction: $\alpha = 0.05/8 = 0.00625$
 \end{itemize}
 \vspace{-0.2cm}
 \begin{center}
-\includegraphics[width=0.48\textwidth]{fig4_did_multi_outcome.png}
+\includegraphics[width=0.52\textwidth]{fig4_did_multi_outcome.png}
 \end{center}
+\vspace{-0.3cm}
+\footnotesize Only harsh accel and harsh decel survive Bonferroni $\Rightarrow$ confirming predictions P1, P2.
 \end{frame}
 
 \begin{frame}{DiD Results: Selective Causal Response}
