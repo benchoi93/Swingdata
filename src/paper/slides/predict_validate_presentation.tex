@@ -489,22 +489,42 @@ Zero-speed frac. & $+0.006$ & 0.015 & 0.687 & \textcolor{nullgray}{Null} \\
 Bonferroni threshold: $\alpha = 0.05/8 = 0.00625$. City-clustered SEs.
 \end{frame}
 
-\begin{frame}{Robustness: Dose--Response and Placebo}
+\begin{frame}{Two Robustness Checks: What and Why}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Dose--response}\\[4pt]
+\textit{Question:} Is the effect proportional to treatment intensity?\\[4pt]
+\textit{Logic:} If the ban \textit{truly} causes the change, cities that lost more TUB should improve more.\\[4pt]
+\textit{Method:} Regress Nov$\rightarrow$Dec outcome change on Nov$\rightarrow$Dec TUB share change across 50 cities (WLS).\\[4pt]
+\textit{If $r \approx 0$:} effect is coincidence\\
+\textit{If $r \gg 0$:} \alert{mechanism confirmed}
+
+\column{0.48\textwidth}
+\textbf{Placebo test}\\[4pt]
+\textit{Question:} Would we see this ``effect'' even without the ban?\\[4pt]
+\textit{Logic:} Pretend Sep 2023 was the ban date. Re-run the exact same DiD on pre-ban data only.\\[4pt]
+\textit{Method:} TWFE with fictitious treatment at Sep 2023, using Feb--Nov data.\\[4pt]
+\textit{If significant:} our method picks up confounders\\
+\textit{If null:} \alert{false positive ruled out}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Robustness Results}
 \begin{columns}[T]
 \column{0.5\textwidth}
 \textbf{Dose--response} (50 cities)
-\begin{itemize}
+\begin{itemize}\setlength\itemsep{1pt}
     \item Harsh decel: $r = 0.621$ ($p < 10^{-6}$)
     \item Harsh accel: $r = 0.561$ ($p < 10^{-5}$)
     \item Cruise frac: $r = -0.516$ ($p < 10^{-4}$)
     \item Mean speed: $r = 0.567$ ($p < 10^{-5}$)
 \end{itemize}
 \vspace{0.2cm}
-$\Rightarrow$ Monotonic: higher TUB share loss = larger safety gain
+$\Rightarrow$ \alert{Monotonic}: more TUB lost = larger safety gain
 
 \column{0.5\textwidth}
-\textbf{Placebo} (Sep 2023 fictitious treatment)
-\begin{itemize}
+\textbf{Placebo} (Sep 2023 fictitious ban)
+\begin{itemize}\setlength\itemsep{1pt}
     \item Harsh accel: $p = 0.141$
     \item Harsh decel: $p = 0.325$
     \item Speed CV: $p = 0.319$
@@ -513,8 +533,11 @@ $\Rightarrow$ Monotonic: higher TUB share loss = larger safety gain
     \item Mean speed: $p = 0.245$
 \end{itemize}
 \vspace{0.2cm}
-$\Rightarrow$ \textbf{All pass} --- parallel trends hold
+$\Rightarrow$ \alert{All null} --- parallel trends hold
 \end{columns}
+
+\vspace{0.2cm}
+\centering\small Both passing $\Rightarrow$ Dec 2023 TUB ban, not seasonality or confounders, drove the results.
 \end{frame}
 
 % ============================================================
