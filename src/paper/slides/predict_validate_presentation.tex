@@ -582,26 +582,44 @@ The Dec 2023 effects are real, not artifacts.
 \footnotesize Aggregate increases $=$ \textbf{composition} (former TUB users joining STD/ECO pool), not behavioral adaptation.
 \end{frame}
 
-\begin{frame}{Zero Compensation on Every Margin}
+\begin{frame}{Switcher vs.\ Never-TUB: Pre/Post Means (STD/ECO Trips Only)}
+\vspace{-0.2cm}
 \begin{table}
 \centering
-\begin{tabular}{lrl}
+\scriptsize
+\begin{tabular}{l rr c rr c r}
 \toprule
-\textbf{Outcome} & \textbf{Cohen's} $d$ & \textbf{Interpretation} \\
+& \multicolumn{2}{c}{\textbf{Switchers} ($n = 24{,}357$)} && \multicolumn{2}{c}{\textbf{Never-TUB} ($n = 79{,}700$)} && \\
+\cmidrule{2-3} \cmidrule{5-6}
+\textbf{Outcome} & Pre & Post && Pre & Post && \textbf{Cohen's} $d$ \\
 \midrule
-Mean speed & $+0.133$ & Negligible \\
-Harsh accel & $+0.040$ & Negligible \\
-Harsh decel & $+0.062$ & Negligible \\
-Speed CV & $-0.036$ & Negligible \\
-Cruise fraction & $-0.045$ & Negligible \\
-Zero-speed frac. & $-0.039$ & Negligible \\
+Mean speed (km/h) & 12.90 & 13.02 && 12.30 & 12.01 && $+0.133$ \\
+Harsh accel & 0.257 & 0.231 && 0.208 & 0.164 && $+0.040$ \\
+Harsh decel & 0.374 & 0.367 && 0.294 & 0.253 && $+0.062$ \\
+Speed CV & 0.605 & 0.587 && 0.629 & 0.620 && $-0.036$ \\
+Cruise fraction & 0.273 & 0.284 && 0.263 & 0.283 && $-0.045$ \\
+Zero-speed frac. & 0.185 & 0.176 && 0.194 & 0.190 && $-0.039$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 \vspace{0.1cm}
-\begin{itemize}\setlength\itemsep{2pt}
-    \item All $|d| < 0.14$ (well below 0.2 ``small effect'' threshold)
-    \item Aggregate increases = \textbf{composition}, not behavioral adaptation
+\small
+\begin{itemize}\setlength\itemsep{1pt}
+    \item \textbf{Pre} = Oct--Nov 2023 (before ban), \textbf{Post} = Dec 2023 (after ban)
+    \item Both groups' behavior changes similarly --- switchers don't get more aggressive
+    \item Note: switchers have higher pre-ban levels (they were TUB users $=$ inherently more aggressive)
+    \item $d = \overline{\Delta Y}_{\text{switcher}} - \overline{\Delta Y}_{\text{never-TUB}}$, standardized
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Zero Compensation on Every Margin}
+\begin{center}
+\includegraphics[width=0.52\textwidth]{fig6_compensation_cohens_d.png}
+\end{center}
+\vspace{-0.1cm}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item All $|d| < 0.14$ --- well below 0.2 ``small effect'' threshold (Cohen, 1988)
+    \item Aggregate STD/ECO increases = \textbf{composition} (more aggressive riders entering pool)
     \item \alert{Anti-Peltzman}: consistent with Hedlund (2000), extends Cohen \& Einav (2003)
 \end{itemize}
 \end{frame}
