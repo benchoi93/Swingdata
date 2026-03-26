@@ -168,9 +168,10 @@ Per-point speed & Yes \\
 \end{frame}
 
 \begin{frame}{Eight Behavioral Outcomes Across Three Categories}
+\vspace{-0.2cm}
 \begin{table}
 \centering
-\small
+\footnotesize
 \begin{tabular}{llccc}
 \toprule
 \textbf{Category} & \textbf{Outcome} & \textbf{TUB} & \textbf{STD} & \textbf{ECO} \\
@@ -178,7 +179,7 @@ Per-point speed & Yes \\
 \multirow{3}{*}{\textit{Safety}}
 & Harsh accel (count/trip) & 0.48 & 0.23 & 0.02 \\
 & Harsh decel (count/trip) & 0.68 & 0.33 & 0.02 \\
-& Speed CV & 0.564 & 0.558 & 0.564 \\
+& Speed CV $= \sigma(\mathbf{v})/\bar{v}$ & 0.564 & 0.558 & 0.564 \\
 \addlinespace
 \multirow{2}{*}{\textit{Demand}}
 & Trip distance (m) & 928 & 777 & 656 \\
@@ -190,11 +191,10 @@ Per-point speed & Yes \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\vspace{0.2cm}
-\begin{itemize}
+\vspace{-0.1cm}
+\begin{itemize}\setlength\itemsep{0pt}
     \item \textbf{Harsh events}: order-of-magnitude mode differences (0.48 vs.\ 0.02)
-    \item \textbf{Speed CV}: nearly identical across modes --- rider trait, not mode effect
+    \item \textbf{Speed CV}: within-trip variability normalized by mean speed --- nearly identical across modes $\Rightarrow$ rider trait, not mode effect
     \item \textbf{Cruise fraction}: monotonic gradient (TUB 0.26 $\rightarrow$ ECO 0.42)
 \end{itemize}
 \end{frame}
