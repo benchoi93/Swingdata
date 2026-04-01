@@ -2,5 +2,5 @@
   "require_dec": true,
   "require_nov": true,
   "weight_by_trips": true,
-  "pre_start": "2023-06"
+  "pre_start": "2023-07"
 }
