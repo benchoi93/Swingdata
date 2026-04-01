@@ -115,10 +115,12 @@ def apply_filters(panel: pd.DataFrame, config: dict) -> pd.DataFrame:
 
     # User-level treatment
     if config["treatment_type"] == "user":
-        # Compute user's own TUB fraction from trip_modeling
-        # Approximate: users in high-TUB cities get higher treatment
-        # For now, keep city-level but this can be extended
         pass
+
+    # Log-transform count outcomes
+    if config.get("log_counts", False):
+        for col in ["harsh_accel_count", "harsh_decel_count"]:
+            panel[col] = np.log1p(panel[col])
 
     return panel
 
