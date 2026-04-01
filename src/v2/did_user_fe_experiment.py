@@ -106,10 +106,12 @@ def apply_filters(panel: pd.DataFrame, config: dict) -> pd.DataFrame:
     # Winsorize
     if config["winsorize_pct"] > 0:
         pct = config["winsorize_pct"]
-        for col in DID_OUTCOMES:
-            lo = panel[col].quantile(pct / 100)
-            hi = panel[col].quantile(1 - pct / 100)
-            panel[col] = panel[col].clip(lo, hi)
+        winsorize_cols = config.get("winsorize_cols", DID_OUTCOMES)
+        for col in winsorize_cols:
+            if col in panel.columns:
+                lo = panel[col].quantile(pct / 100)
+                hi = panel[col].quantile(1 - pct / 100)
+                panel[col] = panel[col].clip(lo, hi)
 
     # User-level treatment
     if config["treatment_type"] == "user":
