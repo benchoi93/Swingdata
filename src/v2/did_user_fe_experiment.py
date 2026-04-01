@@ -281,6 +281,41 @@ def _cluster_robust_ols(y_dm: np.ndarray, x_dm: np.ndarray,
     }
 
 
+def _partial_out_city_trends(panel: pd.DataFrame, col: str) -> np.ndarray:
+    """Partial out city-specific linear time trends from a demeaned variable.
+
+    After two-way demeaning (user + time), this removes the city x time
+    interaction component, absorbing city-specific secular trends.
+    """
+    vals = panel[col].values.astype(np.float64).copy()
+
+    # Month to numeric
+    months = sorted(panel["month_year"].unique())
+    month_map = {m: i for i, m in enumerate(months)}
+    t = np.array([month_map[m] for m in panel["month_year"]])
+    t = t - t.mean()  # center
+
+    city_codes = pd.Categorical(panel["city"]).codes.astype(np.intp)
+    n_cities = city_codes.max() + 1
+
+    # For each city, compute OLS slope of vals on t, and subtract
+    city_t_val = np.bincount(city_codes, weights=vals * t, minlength=n_cities)
+    city_t_sq = np.bincount(city_codes, weights=t * t, minlength=n_cities)
+    city_t_sq[city_t_sq == 0] = 1.0
+    slopes = city_t_val / city_t_sq
+
+    # Also demean within city (absorb city-specific intercept after demeaning)
+    city_sums = np.bincount(city_codes, weights=vals, minlength=n_cities)
+    city_counts = np.bincount(city_codes, minlength=n_cities).astype(np.float64)
+    city_counts[city_counts == 0] = 1.0
+    city_means = city_sums / city_counts
+
+    vals -= city_means[city_codes]
+    vals -= slopes[city_codes] * t
+
+    return vals
+
+
 def run_did(panel: pd.DataFrame, config: dict) -> dict:
     """Run user-FE DiD on the panel."""
     cache = {}
@@ -291,8 +326,9 @@ def run_did(panel: pd.DataFrame, config: dict) -> dict:
         month_map = {m: i for i, m in enumerate(sorted(panel["month_year"].unique()))}
         panel = panel.copy()
         panel["time_idx"] = panel["month_year"].map(month_map).astype(np.float64)
-        # Center time index
         panel["time_idx"] -= panel["time_idx"].mean()
+
+    use_city_trend = config.get("city_time_trend", False)
 
     # Demean treatment
     if config["add_time_trend"]:
@@ -300,6 +336,9 @@ def run_did(panel: pd.DataFrame, config: dict) -> dict:
                                 "time_idx", _cache=cache)
     else:
         x_dm = _demean_twoway(panel, "treat_x_post", "user_id", "month_year", _cache=cache)
+
+    if use_city_trend:
+        x_dm = _partial_out_city_trends(panel.assign(_dm_col=x_dm), "_dm_col")
 
     cluster_ids = panel["city"].values
     results = {}
@@ -310,6 +349,9 @@ def run_did(panel: pd.DataFrame, config: dict) -> dict:
                                     "time_idx", _cache=cache)
         else:
             y_dm = _demean_twoway(panel, outcome, "user_id", "month_year", _cache=cache)
+
+        if use_city_trend:
+            y_dm = _partial_out_city_trends(panel.assign(_dm_col=y_dm), "_dm_col")
 
         res = _cluster_robust_ols(y_dm, x_dm, cluster_ids, weights)
         results[outcome] = res
@@ -353,6 +395,7 @@ def run_placebo(panel: pd.DataFrame, config: dict) -> dict:
 
     cluster_ids = pre["city"].values
     results = {}
+    use_city_trend = config.get("city_time_trend", False)
 
     for outcome in DID_OUTCOMES:
         if config["add_time_trend"]:
@@ -361,7 +404,14 @@ def run_placebo(panel: pd.DataFrame, config: dict) -> dict:
         else:
             y_dm = _demean_twoway(pre, outcome, "user_id", "month_year", _cache=cache)
 
-        res = _cluster_robust_ols(y_dm, x_dm, cluster_ids, weights)
+        if use_city_trend:
+            y_dm = _partial_out_city_trends(pre.assign(_dm_col=y_dm), "_dm_col")
+
+        x_dm_final = x_dm
+        if use_city_trend:
+            x_dm_final = _partial_out_city_trends(pre.assign(_dm_col=x_dm), "_dm_col")
+
+        res = _cluster_robust_ols(y_dm, x_dm_final, cluster_ids, weights)
         results[outcome] = {
             "placebo_beta": round(res["beta"], 6),
             "placebo_p": res["p"],

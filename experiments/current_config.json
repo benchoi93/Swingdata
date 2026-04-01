@@ -2,8 +2,8 @@
   "require_dec": true,
   "require_nov": true,
   "weight_by_trips": false,
-  "pre_start": "2023-07",
+  "pre_start": "2023-02",
   "placebo_month": "2023-09",
   "min_months": 3,
-  "log_counts": true
+  "city_time_trend": true
 }
