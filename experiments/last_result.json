@@ -1,0 +1,126 @@
+{
+  "config": {
+    "min_months": 3,
+    "require_dec": true,
+    "require_nov": true,
+    "placebo_month": "2023-09",
+    "pre_start": "2023-07",
+    "winsorize_pct": 0.0,
+    "min_city_users": 0,
+    "weight_by_trips": false,
+    "treatment_type": "city",
+    "add_time_trend": false
+  },
+  "panel": {
+    "n_obs": 1027977,
+    "n_users": 147978,
+    "n_cities": 52
+  },
+  "did_results": {
+    "mean_speed": {
+      "beta": -0.770176,
+      "se": 0.22629,
+      "t": -3.403498,
+      "p": 0.001303,
+      "ci_lower": -1.224472,
+      "ci_upper": -0.315881,
+      "n_obs": 1027977,
+      "n_clusters": 52,
+      "r2_within": 0.000198
+    },
+    "harsh_accel_count": {
+      "beta": -0.180491,
+      "se": 0.050044,
+      "t": -3.606642,
+      "p": 0.000705,
+      "ci_lower": -0.280958,
+      "ci_upper": -0.080023,
+      "n_obs": 1027977,
+      "n_clusters": 52,
+      "r2_within": 0.000238
+    },
+    "harsh_decel_count": {
+      "beta": -0.195604,
+      "se": 0.043018,
+      "t": -4.54705,
+      "p": 3.4e-05,
+      "ci_lower": -0.281966,
+      "ci_upper": -0.109242,
+      "n_obs": 1027977,
+      "n_clusters": 52,
+      "r2_within": 0.000233
+    },
+    "speed_cv": {
+      "beta": -0.010183,
+      "se": 0.01865,
+      "t": -0.545966,
+      "p": 0.587469,
+      "ci_lower": -0.047625,
+      "ci_upper": 0.02726,
+      "n_obs": 1027977,
+      "n_clusters": 52,
+      "r2_within": 5e-06
+    },
+    "cruise_fraction": {
+      "beta": 0.022633,
+      "se": 0.010585,
+      "t": 2.138103,
+      "p": 0.037322,
+      "ci_lower": 0.001382,
+      "ci_upper": 0.043884,
+      "n_obs": 1027977,
+      "n_clusters": 52,
+      "r2_within": 5.4e-05
+    },
+    "zero_speed_fraction": {
+      "beta": 0.002707,
+      "se": 0.009741,
+      "t": 0.277854,
+      "p": 0.782247,
+      "ci_lower": -0.016849,
+      "ci_upper": 0.022262,
+      "n_obs": 1027977,
+      "n_clusters": 52,
+      "r2_within": 2e-06
+    }
+  },
+  "placebo": {
+    "mean_speed": {
+      "placebo_beta": 0.200787,
+      "placebo_p": 0.1706984043515447,
+      "passes": true
+    },
+    "harsh_accel_count": {
+      "placebo_beta": 0.00972,
+      "placebo_p": 0.5918815092302823,
+      "passes": true
+    },
+    "harsh_decel_count": {
+      "placebo_beta": 0.025282,
+      "placebo_p": 0.2271131312081065,
+      "passes": true
+    },
+    "speed_cv": {
+      "placebo_beta": 0.005911,
+      "placebo_p": 0.5199265396252493,
+      "passes": true
+    },
+    "cruise_fraction": {
+      "placebo_beta": -0.007658,
+      "placebo_p": 0.3902510665094705,
+      "passes": true
+    },
+    "zero_speed_fraction": {
+      "placebo_beta": 0.004308,
+      "placebo_p": 0.38192841781734366,
+      "passes": true
+    }
+  },
+  "metrics": {
+    "min_placebo_p": 0.1706984043515447,
+    "n_placebo_pass": 6,
+    "harsh_accel_p": 0.0007052649568617397,
+    "harsh_decel_p": 3.3783778786489194e-05
+  },
+  "elapsed_s": 24.1
+}
