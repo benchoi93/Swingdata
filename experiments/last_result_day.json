@@ -1,0 +1,112 @@
+{
+  "panel_type": "user_day",
+  "config": {
+    "pre_start": "2023-05",
+    "require_dec": true,
+    "require_nov": true,
+    "weight_by_trips": false,
+    "placebo_month": "2023-09",
+    "sample_frac": 1.0,
+    "panel_type": "user_day"
+  },
+  "panel": {
+    "n_obs": 6384658,
+    "n_users": 160928,
+    "n_cities": 52
+  },
+  "did_results": {
+    "mean_speed": {
+      "beta": -1.228188,
+      "se": 0.399293,
+      "t": -3.075906,
+      "p": 0.00337,
+      "ci_lower": -2.029803,
+      "ci_upper": -0.426574,
+      "n_obs": 6384658,
+      "n_clusters": 52
+    },
+    "harsh_accel_count": {
+      "beta": -0.215161,
+      "se": 0.074531,
+      "t": -2.886857,
+      "p": 0.005694,
+      "ci_lower": -0.364789,
+      "ci_upper": -0.065533,
+      "n_obs": 6384658,
+      "n_clusters": 52
+    },
+    "harsh_decel_count": {
+      "beta": -0.211791,
+      "se": 0.061823,
+      "t": -3.425763,
+      "p": 0.001219,
+      "ci_lower": -0.335906,
+      "ci_upper": -0.087676,
+      "n_obs": 6384658,
+      "n_clusters": 52
+    },
+    "speed_cv": {
+      "beta": -0.00141,
+      "se": 0.02714,
+      "t": -0.05194,
+      "p": 0.958779,
+      "ci_lower": -0.055896,
+      "ci_upper": 0.053077,
+      "n_obs": 6384658,
+      "n_clusters": 52
+    },
+    "cruise_fraction": {
+      "beta": 0.03573,
+      "se": 0.014685,
+      "t": 2.433165,
+      "p": 0.018512,
+      "ci_lower": 0.00625,
+      "ci_upper": 0.065211,
+      "n_obs": 6384658,
+      "n_clusters": 52
+    },
+    "zero_speed_fraction": {
+      "beta": 0.007434,
+      "se": 0.013246,
+      "t": 0.561222,
+      "p": 0.577104,
+      "ci_lower": -0.019158,
+      "ci_upper": 0.034026,
+      "n_obs": 6384658,
+      "n_clusters": 52
+    }
+  },
+  "placebo": {
+    "mean_speed": {
+      "placebo_beta": -0.187047,
+      "placebo_p": 0.21159280528075408,
+      "passes": true
+    },
+    "harsh_accel_count": {
+      "placebo_beta": -0.004375,
+      "placebo_p": 0.7953926831783429,
+      "passes": true
+    },
+    "harsh_decel_count": {
+      "placebo_beta": 0.019668,
+      "placebo_p": 0.4151170953457157,
+      "passes": true
+    },
+    "speed_cv": {
+      "placebo_beta": 0.026419,
+      "placebo_p": 0.1374811155511244,
+      "passes": true
+    },
+    "cruise_fraction": {
+      "placebo_beta": -0.018342,
+      "placebo_p": 0.3425168790694628,
+      "passes": true
+    },
+    "zero_speed_fraction": {
+      "placebo_beta": 0.011247,
+      "placebo_p": 0.1605925107497972,
+      "passes": true
+    }
+  },
+  "elapsed_s": 212.7
+}

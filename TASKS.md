@@ -107,9 +107,9 @@ Suggested by 한양대 collaborators: add built environment controls + individua
 **Context for agent:** We have NO land use data currently. Korean public data options: (1) 국토교통부 토지이용현황도 from data.go.kr — SHP files by municipality, (2) OSM `landuse` tags — likely sparse in Korea, (3) population density from 통계청 SGIS, (4) POI density. **Agent should RESEARCH ONLY in 7C.1 — do NOT download or implement without PI approval on data source.** Focus on 7A and 7B first; 7C is lower priority.
 
 - [x] 7C.1 Research: what Korean land use data sources exist? Check OSM landuse tag coverage for our 52 cities (can query existing GeoPackages). Write findings to `reports/land_use_data_research.md`. **Research only — no implementation.** Empirical OSM tests: landuse polygons 14.5% match (Seoul), building density 99.6% match within 200m but 68.3% unclassified type. Recommended: MOLIT zoning (best) or SGIS business census (easiest). Report: `reports/land_use_data_research.md`.
-- [ ] 7C.2 PI decision: which land use proxy to use. **BLOCKED until 7C.1 reviewed.**
-- [ ] 7C.3 If approved: extract land use features per trip origin. Merge into modeling dataset.
-- [ ] 7C.4 Add land use controls to FE/GEE models.
+- [x] 7C.2 PI decision: use both WorldPop and OSM landuse, select whichever gives better model fit.
+- [x] 7C.3 Extracted both land use sources. WorldPop 100m pop density: 99.4% coverage, 206K unique locations. OSM landuse (Geofabrik): 30.1% coverage, 237K polygons. Merged to `data_parquet/v2/trip_land_use.parquet`. Script: `src/v2/add_land_use.py`.
+- [x] 7C.4 FE model comparison: WorldPop avg R² improvement +0.0011, OSM +0.0002. Mode effects unchanged (<0.3%). **Selected: WorldPop** (`log_pop_density`). Higher density → lower speed (β=-0.68). Results: `data_parquet/v2/phase7c_land_use_comparison.json`. Fig: `figures/v2/fig_land_use_comparison.pdf`.
 
 ### 7D: Update Paper with New Variables
 

@@ -1,0 +1,10 @@
+{
+  "require_dec": false,
+  "require_nov": false,
+  "weight_by_trips": false,
+  "pre_start": "2023-02",
+  "placebo_month": "2023-09",
+  "min_months": 2,
+  "city_time_trend": true,
+  "event_study": true
+}

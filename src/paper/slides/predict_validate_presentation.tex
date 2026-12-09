@@ -1,0 +1,818 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Theme
+\usetheme{metropolis}
+\usepackage{appendixnumberbeamer}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+% Colors — UMN inspired
+\definecolor{umnmaroon}{RGB}{122,0,25}
+\definecolor{umngold}{RGB}{255,204,51}
+\definecolor{umnlightgray}{RGB}{240,240,240}
+\definecolor{bonfsig}{RGB}{200,50,50}
+\definecolor{nullgray}{RGB}{150,150,150}
+\definecolor{confirmgreen}{RGB}{50,150,70}
+
+\setbeamercolor{frametitle}{bg=umnmaroon,fg=white}
+\setbeamercolor{progress bar}{fg=umngold}
+\setbeamercolor{title separator}{fg=umngold}
+\setbeamercolor{alerted text}{fg=umnmaroon}
+
+\graphicspath{{figures/}}
+
+% Metadata
+\title{Predict Then Validate}
+\subtitle{How Cross-Sectional Behavioral Profiling Forecasts\\Causal Effects of E-Scooter Speed Governance}
+\author{Seongjin Choi}
+\institute{Department of Civil, Environmental, and Geo- Engineering\\University of Minnesota Twin Cities}
+\date{2026}
+
+\begin{document}
+
+% ============================================================
+% TITLE
+% ============================================================
+\begin{frame}[plain]
+\maketitle
+\end{frame}
+
+% ============================================================
+% OUTLINE
+% ============================================================
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Motivation}
+% ============================================================
+
+\begin{frame}{E-Scooter Safety: Speed Is the Primary Risk Factor}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{itemize}
+    \item E-scooter injuries rising globally --- head trauma, fractures, soft-tissue wounds
+    \item Power model: 10\% speed increase $\Rightarrow$ $\sim$20\% more injury crashes (Elvik, 2013)
+    \item Policy response: \textbf{software speed governors}
+    \begin{itemize}
+        \item 25 km/h in South Korea, France
+        \item 20 km/h in Germany, UK
+        \item 15--25 km/h across U.S.\ cities
+    \end{itemize}
+\end{itemize}
+\column{0.42\textwidth}
+\begin{alertblock}{The Tautology Problem}
+``Does a speed governor reduce speeding?''\\[4pt]
+Yes --- \textit{by design}. A device that caps max speed will prevent exceeding the cap.\\[4pt]
+\textbf{This is not a finding.}
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Real Questions Are on the \textit{Unconstrained} Margins}
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={rectangle, draw=umnmaroon, thick, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small},
+    lever/.style={rectangle, draw=umnmaroon, fill=umnmaroon!15, thick, rounded corners, minimum width=3.2cm, minimum height=1cm, align=center, font=\small\bfseries},
+    arr/.style={-{Stealth[length=3mm]}, thick, umnmaroon}
+]
+    \node[lever] (gov) {Speed Governor\\(single lever)};
+    \node[box, right=2.5cm of gov, yshift=1.2cm] (safety) {Safety margins\\harsh events, speed CV};
+    \node[box, right=2.5cm of gov] (demand) {Demand margins\\trip count, retention};
+    \node[box, right=2.5cm of gov, yshift=-1.2cm] (dynamics) {Riding dynamics\\cruising, stop-and-go};
+
+    \draw[arr] (gov.east) -- (safety.west);
+    \draw[arr] (gov.east) -- (demand.west);
+    \draw[arr] (gov.east) -- (dynamics.west);
+
+    \node[right=0.3cm of safety, font=\small\color{bonfsig}] {Compensate?};
+    \node[right=0.3cm of demand, font=\small\color{bonfsig}] {Demand cost?};
+    \node[right=0.3cm of dynamics, font=\small\color{bonfsig}] {Displace?};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Peltzman (1975)}: safety regulations induce offsetting risk-taking\\
+\textbf{Hedlund (2000)}: compensation unlikely when intervention is \textit{invisible} and \textit{involuntary}\\[6pt]
+\alert{No prior study has tested compensation across multiple margins for any micromobility intervention}
+\end{frame}
+
+\begin{frame}{Three Gaps in the Literature}
+\begin{enumerate}
+    \item \textbf{Single-outcome designs} --- speed measured as one dimension; no study examines safety, demand, and dynamics \textit{simultaneously}
+    \vspace{0.2cm}
+    \item \textbf{No causal identification beyond speed} --- between-city comparisons conflate governor effects with infrastructure and demographics
+    \vspace{0.2cm}
+    \item \textbf{Compensation untested} --- Peltzman hypothesis never tested across multiple unconstrained margins in micromobility
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{block}{This Paper}
+First multi-outcome evaluation of speed governance: 8 outcomes $\times$ 3 categories $\times$ 2 phases (predict $\rightarrow$ validate)
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Data and Setting}
+% ============================================================
+
+\begin{frame}{The Swing Natural Experiment}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\textbf{Swing} --- major Korean e-scooter operator, 52 cities
+
+\vspace{0.15cm}
+Three speed modes on \alert{identical hardware}:
+\begin{itemize}\setlength\itemsep{0pt}
+    \item \textbf{TUB} (turbo): ungoverned, exceeds 25 km/h
+    \item \textbf{STD} (standard): governed $\sim$25 km/h
+    \item \textbf{ECO} (economy): governed $\sim$20 km/h
+\end{itemize}
+
+\vspace{0.1cm}
+Same vehicle, battery, motor $\Rightarrow$ behavioral differences = governor effect
+
+\vspace{0.15cm}
+\textbf{December 2023}: TUB \alert{banned system-wide}\\
+TUB share: 54.6\% $\rightarrow$ 1.4\%
+
+\column{0.42\textwidth}
+\vspace{-0.5cm}
+\begin{table}
+\centering
+\footnotesize
+\caption*{\textbf{Dataset at a Glance}}
+\begin{tabular}{lr}
+\toprule
+Trips & 19.5M \\
+Users & 1,001,459 \\
+Cities & 52 \\
+Period & Feb--Nov 2023 \\
+\midrule
+TUB trips & 10.2M (52\%) \\
+STD trips & 8.3M (43\%) \\
+ECO trips & 1.0M (5\%) \\
+\midrule
+GPS interval & $\sim$10 s \\
+Per-point speed & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Eight Behavioral Outcomes Across Three Categories}
+\vspace{-0.2cm}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+\textbf{Category} & \textbf{Outcome} & \textbf{TUB} & \textbf{STD} & \textbf{ECO} \\
+\midrule
+\multirow{3}{*}{\textit{Safety}}
+& Harsh accel (count/trip) & 0.48 & 0.23 & 0.02 \\
+& Harsh decel (count/trip) & 0.68 & 0.33 & 0.02 \\
+& Speed CV $= \sigma(\mathbf{v})/\bar{v}$ & 0.564 & 0.558 & 0.564 \\
+\addlinespace
+\multirow{2}{*}{\textit{Demand}}
+& Trip distance (m) & 928 & 777 & 656 \\
+& Travel time (s) & 354 & 350 & 422 \\
+\addlinespace
+\multirow{2}{*}{\textit{Dynamics}}
+& Cruise fraction & 0.259 & 0.320 & 0.417 \\
+& Zero-speed fraction & 0.155 & 0.155 & 0.167 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-0.1cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item \textbf{Harsh events}: order-of-magnitude mode differences (0.48 vs.\ 0.02)
+    \item \textbf{Speed CV}: within-trip variability normalized by mean speed --- nearly identical across modes $\Rightarrow$ rider trait, not mode effect
+    \item \textbf{Cruise fraction}: monotonic gradient (TUB 0.26 $\rightarrow$ ECO 0.42)
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Analytical Framework: Predict Then Validate}
+% ============================================================
+
+\begin{frame}{Two-Phase Framework}
+\vspace{-0.2cm}
+\begin{center}
+\begin{tikzpicture}[
+    phase/.style={rectangle, draw=umnmaroon, fill=umnmaroon!10, thick, rounded corners, minimum width=5cm, minimum height=1.4cm, align=center, font=\footnotesize},
+    arrow/.style={-{Stealth[length=3mm]}, ultra thick, umnmaroon},
+    label/.style={font=\scriptsize, align=center}
+]
+    \node[phase] (p1) {%
+        \textbf{Phase I: Predict}\\[1pt]
+        Feb--Nov 2023 (cross-sectional)\\[1pt]
+        Fixed effects + SHAP + GEE\\
+        $\Rightarrow$ 6 testable predictions
+    };
+
+    \node[phase, right=1.8cm of p1] (p2) {%
+        \textbf{Phase II: Validate}\\[1pt]
+        Dec 2023 (natural experiment)\\[1pt]
+        Multi-outcome TWFE DiD\\
+        + compensation test
+    };
+
+    \draw[arrow] (p1) -- node[above, font=\footnotesize\bfseries] {6 predictions} (p2);
+
+    \node[below=0.4cm of p1, label] {19.5M trips, 1M users\\3 concurrent speed modes};
+    \node[below=0.4cm of p2, label] {TUB ban $=$ exogenous shock\\52 cities, dose--response};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.1cm}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item Not a fishing expedition: predictions registered \textit{before} examining DiD
+    \item Bonferroni correction ($\alpha = 0.05/8 = 0.00625$) guards against multiple testing
+    \item If predictions confirmed $\Rightarrow$ cross-sectional profiling has \textbf{forecasting power}
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Phase I: Cross-Sectional Behavioral Profiling}
+% ============================================================
+
+\begin{frame}{Individual Fixed Effects (FE): Within-User Mode Effects}
+\vspace{-0.4cm}
+$$Y_{it} = \alpha_i + \beta_1 \,\text{STD}_{it} + \beta_2 \,\text{ECO}_{it} + \mathbf{x}_{it}'\boldsymbol{\gamma} + \varepsilon_{it}$$
+\vspace{-0.5cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $\alpha_i$: user FE absorbs all time-invariant traits (risk preference, skill, demographics)
+    \item Controls: time of day, day type, road class, cycling infra, log pop density, log distance
+\end{itemize}
+\vspace{-0.2cm}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Outcome} & \textbf{Model} & \textbf{STD} & \textbf{SE} & \textbf{ECO} & \textbf{SE} \\
+\midrule
+Harsh accel & Poisson FE & $-0.520$ & 0.007 & $-2.444$ & 0.048 \\
+Harsh decel & Poisson FE & $-0.490$ & 0.005 & $-2.791$ & 0.045 \\
+Speed CV & OLS FE & $-0.089$ & 0.001 & $-0.130$ & 0.002 \\
+Cruise fraction & OLS FE & $+0.112$ & 0.001 & $+0.238$ & 0.002 \\
+Zero-speed frac. & OLS FE & $-0.041$ & 0.001 & $-0.047$ & 0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-0.3cm}
+\scriptsize All $p < 0.001$. TUB = reference. 1.8M trips, 343K users. SEs clustered by user.
+\end{frame}
+
+\begin{frame}{Why Poisson FE vs.\ OLS FE?}
+\vspace{-0.1cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{OLS FE} --- continuous outcomes:
+\vspace{-0.3cm}
+$$Y_{it} = \alpha_i + \mathbf{x}_{it}'\boldsymbol{\beta} + \varepsilon_{it}$$
+\vspace{-0.5cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $Y$: speed CV, cruise frac, zero-speed frac
+    \item $\beta$ = change in $Y$ per unit change in $X$
+    \item STD $= -0.089$: switching TUB $\rightarrow$ STD reduces speed CV by 0.089
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Poisson FE} --- count outcomes:
+\vspace{-0.3cm}
+$$\log E[Y_{it}] = \alpha_i + \mathbf{x}_{it}'\boldsymbol{\beta}$$
+\vspace{-0.5cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $Y$: harsh accel/decel counts (0, 1, 2, \ldots)
+    \item $\beta$ = change in $\log$ expected count
+    \item STD $= -0.520$: $e^{-0.52} = 0.59$ $\Rightarrow$ \textbf{41\% fewer} harsh accel events
+\end{itemize}
+\end{columns}
+
+\vspace{0.2cm}
+\begin{block}{\small Why not OLS for counts?}
+\small
+Counts are non-negative, right-skewed, with many zeros. OLS can predict negative values. Poisson respects the data-generating process via the log link.
+\end{block}
+\end{frame}
+
+\begin{frame}{Why Two Models? FE vs.\ GEE}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Fixed Effects (FE)} --- within-user only:
+\vspace{-0.2cm}
+$$Y_{it} = \alert{\alpha_i} + \beta_1 \text{STD}_{it} + \beta_2 \text{ECO}_{it} + \mathbf{x}_{it}'\boldsymbol{\gamma} + \varepsilon_{it}$$
+\vspace{-0.4cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $\alpha_i$ absorbs all time-invariant user traits
+    \item Compares \textit{same rider} across modes
+    \item Removes self-selection bias
+\end{itemize}
+
+\column{0.48\textwidth}
+\textbf{Generalized Estimating Eqs (GEE)} --- population-average:
+\vspace{-0.2cm}
+$$g\big(E[Y_{it}]\big) = \beta_0 + \beta_1 \text{STD}_{it} + \beta_2 \text{ECO}_{it} + \mathbf{x}_{it}'\boldsymbol{\gamma}$$
+\vspace{-0.4cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item No user-specific intercept
+    \item Pools within- + between-user variation
+    \item Adjusts SEs for clustering, but does \alert{not} remove unobserved confounders
+\end{itemize}
+\end{columns}
+
+\vspace{0.2cm}
+\begin{block}{Key difference}
+\small
+\textbf{No $\alpha_i$ in GEE} $\Rightarrow$ risk-seeking riders who choose TUB inflate the mode effect.\\
+Comparing FE vs.\ GEE serves as a \textbf{Hausman-style endogeneity diagnostic}.
+\end{block}
+\end{frame}
+
+\begin{frame}{FE vs.\ GEE Results: Diagnosing Self-Selection}
+\vspace{-0.1cm}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Outcome} & \textbf{GEE} & \textbf{FE} & $\Delta$\% \\
+\midrule
+\multicolumn{4}{l}{\textit{Safety (attenuated under FE)}} \\
+Harsh accel & $-0.61$ & $-0.52$ & $-15$\% \\
+Harsh decel & $-0.63$ & $-0.49$ & $-22$\% \\
+Mean speed & $-1.94$ & $-0.86$ & $-56$\% \\
+\addlinespace
+\multicolumn{4}{l}{\textit{Dynamics (amplified under FE)}} \\
+Speed CV & $-0.02$ & $-0.09$ & $+301$\% \\
+Cruise frac. & $+0.06$ & $+0.11$ & $+82$\% \\
+Zero-speed & $-0.01$ & $-0.04$ & $+416$\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\column{0.50\textwidth}
+\textbf{Hausman-style diagnostic:}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item Safety \alert{attenuates} $\rightarrow$ risk-seekers select TUB, inflating GEE
+    \item Dynamics \alert{amplifies} $\rightarrow$ between-user heterogeneity masks within-user effect
+    \item Mean speed: 56\% attenuation = strongest self-selection
+\end{itemize}
+
+\vspace{0.1cm}
+\textbf{Conclusion:} FE preferred; mode effects \textit{survive} absorbing all user heterogeneity
+\end{columns}
+\end{frame}
+
+\begin{frame}{SHAP Feature Importance}
+\vspace{-0.2cm}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{center}
+\includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{fig3_shap_safety_harsh_event.png}
+\end{center}
+\column{0.5\textwidth}
+\begin{center}
+\includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{fig3_shap_safety_speed_cv.png}
+\end{center}
+\end{columns}
+\vspace{-0.1cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item \textbf{Harsh events}: TUB mode dominates (SHAP $= 0.49$), $3.6\times$ next feature
+    \item \textbf{Speed CV}: distance/trip length dominate; mode ranks 3rd (SHAP $= 0.03$)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Six Predictions from Cross-Sectional Evidence}
+\vspace{-0.2cm}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{cllll}
+\toprule
+\textbf{\#} & \textbf{Outcome} & \textbf{FE effect} & \textbf{SHAP rank} & \textbf{Prediction} \\
+\midrule
+P1 & Harsh accel & Large ($-0.52$) & 1st (0.49) & \textcolor{bonfsig}{Significant $\downarrow$} \\
+P2 & Harsh decel & Large ($-0.49$) & 1st & \textcolor{bonfsig}{Significant $\downarrow$} \\
+P3 & Speed CV & Small ($-0.09$) & 3rd (0.03) & \textcolor{nullgray}{Null} \\
+P4 & Cruise frac. & Moderate ($+0.11$) & 3rd (0.04) & \textcolor{nullgray}{Null} \\
+P5 & Demand & No mode dependence & --- & \textcolor{nullgray}{Null} \\
+P6 & Compensation & Zero within-user & --- & \textcolor{nullgray}{Zero on all margins} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.1cm}
+\begin{block}{Logic}
+\small
+\textbf{Strong mode signal} (large FE + dominant SHAP + FE attenuation) $\Rightarrow$ predict causal response\\
+\textbf{Weak mode signal} (small FE + low SHAP + FE amplification) $\Rightarrow$ predict null
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Phase II: Causal Validation}
+% ============================================================
+
+\begin{frame}{Multi-Outcome TWFE Difference-in-Differences}
+\vspace{-0.3cm}
+$$Y_{ct}^{(j)} = \alpha_c + \gamma_t + \beta^{(j)} \cdot \big(\underbrace{\text{Post}_t}_{\text{Dec 2023?}} \times \underbrace{\text{TUB}_c^{\text{Nov}}}_{\text{treatment dose}}\big) + \varepsilon_{ct}$$
+\vspace{-0.5cm}
+
+\footnotesize
+\begin{tabular}{lp{10.5cm}}
+$Y_{ct}^{(j)}$ & Mean of outcome $j$ in city $c$ at month $t$ \quad (e.g., $j =$ harsh accel) \\[2pt]
+$\alpha_c$ & \textbf{City fixed effect} --- absorbs time-invariant city differences (size, infrastructure) \\[2pt]
+$\gamma_t$ & \textbf{Month fixed effect} --- absorbs seasonal trends common to all cities \\[2pt]
+$\text{Post}_t$ & $= 1$ if $t =$ Dec 2023 (post-ban), $= 0$ otherwise \\[2pt]
+$\text{TUB}_c^{\text{Nov}}$ & Nov 2023 TUB mode share in city $c$ (32--70\%); \textbf{continuous} treatment dose \\[2pt]
+$\beta^{(j)}$ & \alert{Causal effect} of governor imposition on outcome $j$ \\[2pt]
+$\varepsilon_{ct}$ & Error term, clustered by city
+\end{tabular}
+
+\vspace{0.1cm}
+\scriptsize
+\textbf{TWFE} = Two-Way Fixed Effects ($\alpha_c + \gamma_t$). \quad \textbf{DiD} = the $\text{Post} \times \text{TUB share}$ interaction identifies the effect by comparing high- vs.\ low-TUB cities before vs.\ after the ban.
+\end{frame}
+
+\begin{frame}{DiD Results: Coefficient Plot}
+\vspace{-0.2cm}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item 52 cities $\times$ 11 months = 549 obs; simultaneous ban $\Rightarrow$ no staggered-adoption bias
+    \item Bonferroni correction: $\alpha = 0.05/8 = 0.00625$
+\end{itemize}
+\vspace{-0.2cm}
+\begin{center}
+\includegraphics[width=0.52\textwidth]{fig4_did_multi_outcome.png}
+\end{center}
+\vspace{-0.3cm}
+\footnotesize Only harsh accel and harsh decel survive Bonferroni $\Rightarrow$ confirming predictions P1, P2.
+\end{frame}
+
+\begin{frame}{DiD Results: Selective Causal Response}
+\vspace{-0.2cm}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{lrrrll}
+\toprule
+\textbf{Outcome} & $\hat{\beta}$ & SE & $p$ & \textbf{Dose--resp.\ $r$} & \textbf{Verdict} \\
+\midrule
+\multicolumn{6}{l}{\textit{Safety}} \\
+Harsh accel & $-0.156$ & 0.046 & 0.0006 & 0.561 & \textcolor{bonfsig}{\textbf{Bonf.\ sig.}} \\
+Harsh decel & $-0.190$ & 0.046 & $<$0.001 & 0.621 & \textcolor{bonfsig}{\textbf{Bonf.\ sig.}} \\
+Speed CV & $-0.004$ & 0.033 & 0.906 & --- & \textcolor{nullgray}{Null} \\
+\addlinespace
+\multicolumn{6}{l}{\textit{Demand}} \\
+Trip count & $+34{,}753$ & 36,706 & 0.344 & --- & \textcolor{nullgray}{Null} \\
+Active users & $+7{,}169$ & 5,419 & 0.186 & --- & \textcolor{nullgray}{Null} \\
+\addlinespace
+\multicolumn{6}{l}{\textit{Dynamics}} \\
+Cruise frac. & $+0.043$ & 0.031 & 0.171 & $-0.516$ & \textcolor{nullgray}{Null} \\
+Zero-speed & $+0.006$ & 0.015 & 0.687 & --- & \textcolor{nullgray}{Null} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-0.1cm}
+\scriptsize Bonferroni: $\alpha = 0.05/8 = 0.00625$. City-clustered SEs. Dose--response $r$: correlation between city-level TUB share change and outcome change (50 cities).
+\end{frame}
+
+\begin{frame}{Two Robustness Checks: What and Why}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Dose--response}\\[4pt]
+\textit{Question:} Is the effect proportional to treatment intensity?\\[4pt]
+\textit{Logic:} If the ban \textit{truly} causes the change, cities that lost more TUB should improve more.\\[4pt]
+\textit{Method:} Regress Nov$\rightarrow$Dec outcome change on Nov$\rightarrow$Dec TUB share change across 50 cities (WLS).\\[4pt]
+\textit{If $r \approx 0$:} effect is coincidence\\
+\textit{If $r \gg 0$:} \alert{mechanism confirmed}
+
+\column{0.48\textwidth}
+\textbf{Placebo test}\\[4pt]
+\textit{Question:} Would we see this ``effect'' even without the ban?\\[4pt]
+\textit{Logic:} Pretend Sep 2023 was the ban date. Re-run the exact same DiD on pre-ban data only.\\[4pt]
+\textit{Method:} TWFE with fictitious treatment at Sep 2023, using Feb--Nov data.\\[4pt]
+\textit{If significant:} our method picks up confounders\\
+\textit{If null:} \alert{false positive ruled out}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dose--Response: Effect Proportional to Treatment}
+\vspace{-0.1cm}
+\textit{Cities that lost more TUB should show larger effects.}
+
+\vspace{0.1cm}
+\begin{table}
+\centering
+\footnotesize
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & \textbf{$r$} & \textbf{$p$} & \textbf{Interpretation} \\
+\midrule
+Harsh decel & $0.621$ & $< 10^{-6}$ & Strong positive \\
+Harsh accel & $0.561$ & $< 10^{-5}$ & Strong positive \\
+Mean speed & $0.567$ & $< 10^{-5}$ & Strong positive \\
+Cruise frac. & $-0.516$ & $< 10^{-4}$ & Strong negative (more cruising) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.05cm}
+\small
+\begin{itemize}\setlength\itemsep{0pt}
+    \item $r$: Pearson correlation between city-level $\Delta$TUB share and $\Delta$outcome (50 cities, WLS)
+    \item \alert{Monotonic}: larger TUB loss $=$ proportionally larger safety gains
+    \item Rules out coincidence --- the treatment \textit{mechanism} drives the effect
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Placebo Test: No Spurious Effects}
+\textit{Re-run the exact same DiD pretending September 2023 was the ban date.}\\
+\textit{Use Feb--Nov data only (pre-ban period). If significant $\Rightarrow$ method is flawed.}
+
+\vspace{0.3cm}
+\begin{table}
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & $\hat{\beta}_{\text{placebo}}$ & $p$ & \textbf{Result} \\
+\midrule
+Harsh accel & $+0.035$ & 0.141 & \textcolor{confirmgreen}{Pass} \\
+Harsh decel & $+0.031$ & 0.325 & \textcolor{confirmgreen}{Pass} \\
+Speed CV & --- & 0.319 & \textcolor{confirmgreen}{Pass} \\
+Cruise frac. & --- & 0.874 & \textcolor{confirmgreen}{Pass} \\
+Zero-speed frac. & --- & 0.322 & \textcolor{confirmgreen}{Pass} \\
+Mean speed & $-0.588$ & 0.245 & \textcolor{confirmgreen}{Pass} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.2cm}
+\alert{All 6 null} (all $p > 0.14$) --- no pre-existing trends or seasonal confounders.\\
+The Dec 2023 effects are real, not artifacts.
+\end{frame}
+
+% ============================================================
+\section{Compensation Test: Anti-Peltzman Result}
+% ============================================================
+
+\begin{frame}{Composition vs.\ Compensation}
+\textbf{Puzzle}: STD/ECO-only DiD shows \textit{increases} in harsh events post-ban --- Peltzman?
+
+\vspace{0.1cm}
+\textbf{Resolution}: Within-user mode-switcher design (24,357 switchers vs.\ 79,700 never-TUB)
+
+\vspace{-0.1cm}
+\begin{center}
+\includegraphics[width=0.52\textwidth]{fig6_compensation_cohens_d.png}
+\end{center}
+\vspace{-0.2cm}
+\footnotesize Aggregate increases $=$ \textbf{composition} (former TUB users joining STD/ECO pool), not behavioral adaptation.
+\end{frame}
+
+\begin{frame}{Switcher vs.\ Never-TUB: Pre/Post Means (STD/ECO Trips Only)}
+\vspace{-0.2cm}
+\begin{table}
+\centering
+\scriptsize
+\begin{tabular}{l rr c rr c r}
+\toprule
+& \multicolumn{2}{c}{\textbf{Switchers} ($n = 24{,}357$)} && \multicolumn{2}{c}{\textbf{Never-TUB} ($n = 79{,}700$)} && \\
+\cmidrule{2-3} \cmidrule{5-6}
+\textbf{Outcome} & Pre & Post && Pre & Post && \textbf{Cohen's} $d$ \\
+\midrule
+Mean speed (km/h) & 12.90 & 13.02 && 12.30 & 12.01 && $+0.133$ \\
+Harsh accel & 0.257 & 0.231 && 0.208 & 0.164 && $+0.040$ \\
+Harsh decel & 0.374 & 0.367 && 0.294 & 0.253 && $+0.062$ \\
+Speed CV & 0.605 & 0.587 && 0.629 & 0.620 && $-0.036$ \\
+Cruise fraction & 0.273 & 0.284 && 0.263 & 0.283 && $-0.045$ \\
+Zero-speed frac. & 0.185 & 0.176 && 0.194 & 0.190 && $-0.039$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{0.1cm}
+\small
+\begin{itemize}\setlength\itemsep{1pt}
+    \item \textbf{Pre} = Oct--Nov 2023 (before ban), \textbf{Post} = Dec 2023 (after ban)
+    \item Both groups' behavior changes similarly --- switchers don't get more aggressive
+    \item Note: switchers have higher pre-ban levels (they were TUB users $=$ inherently more aggressive)
+    \item $d = \overline{\Delta Y}_{\text{switcher}} - \overline{\Delta Y}_{\text{never-TUB}}$, standardized
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Zero Compensation on Every Margin}
+\begin{center}
+\includegraphics[width=0.52\textwidth]{fig6_compensation_cohens_d.png}
+\end{center}
+\vspace{-0.1cm}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item All $|d| < 0.14$ --- well below 0.2 ``small effect'' threshold (Cohen, 1988)
+    \item Aggregate STD/ECO increases = \textbf{composition} (more aggressive riders entering pool)
+    \item \alert{Anti-Peltzman}: consistent with Hedlund (2000), extends Cohen \& Einav (2003)
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Behavioral Escalation Pathway}
+% ============================================================
+
+\begin{frame}{Experience Mediates Safety Outcomes via TUB Adoption}
+\vspace{-0.2cm}
+\begin{center}
+\includegraphics[width=0.73\textwidth]{fig7_experience_trajectories.png}
+\end{center}
+\vspace{-0.2cm}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item TUB adoption: 23\% (trip 1) $\rightarrow$ 70\% (trip 200)
+    \item \textbf{Safety}: 57--70\% mediated by TUB adoption (bootstrap CIs exclude zero)
+    \item \textbf{Dynamics}: only 18--27\% mediated --- primarily trip characteristics
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Survival Analysis: TUB Accelerates Risky Milestones}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{center}
+\includegraphics[width=\textwidth]{fig8_survival_multi_endpoint.png}
+\end{center}
+
+\column{0.48\textwidth}
+\vspace{0.3cm}
+\textbf{First speeding ($>$25 km/h):}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item TUB: median 7 trips; Non-TUB: never
+    \item HR $= 5.73$, $C = 0.819$
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{First harsh event:}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item TUB: median 2 trips; Non-TUB: 3
+    \item HR $= 2.13$
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{First high-CV trip:}
+\begin{itemize}\setlength\itemsep{0pt}
+    \item HR $= 0.80$ (\textit{protective})
+    \item Higher absolute speeds $\rightarrow$ lower CV
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Prediction--Validation Summary}
+% ============================================================
+
+\begin{frame}{All Six Predictions Confirmed}
+\begin{table}
+\centering
+\small
+\begin{tabular}{clllc}
+\toprule
+\textbf{\#} & \textbf{Prediction} & \textbf{DiD Result} & \textbf{Key Statistic} & \textbf{Verdict} \\
+\midrule
+P1 & Harsh accel $\downarrow$ & $\beta = -0.156$ & $p = 0.0006$ & \textcolor{confirmgreen}{\textbf{Confirmed}} \\
+P2 & Harsh decel $\downarrow$ & $\beta = -0.190$ & $p < 0.001$ & \textcolor{confirmgreen}{\textbf{Confirmed}} \\
+P3 & Speed CV null & $\beta = -0.004$ & $p = 0.91$ & \textcolor{confirmgreen}{\textbf{Confirmed}} \\
+P4 & Cruise frac.\ null & $\beta = +0.043$ & $p = 0.17$ & \textcolor{confirmgreen}{\textbf{Confirmed}} \\
+P5 & No demand cost & Trips: $p = 0.34$ & Users: $p = 0.19$ & \textcolor{confirmgreen}{\textbf{Confirmed}} \\
+P6 & No compensation & All $|d| < 0.14$ & Max $= 0.133$ & \textcolor{confirmgreen}{\textbf{Confirmed}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.3cm}
+\begin{block}{Implication}
+Cross-sectional behavioral profiling \textbf{reliably forecasts} causal policy effects.\\
+6/6 concordance $=$ template for pre-implementation assessment of speed interventions.
+\end{block}
+\end{frame}
+
+% ============================================================
+\section{Policy Implications and Conclusions}
+% ============================================================
+
+\begin{frame}{Three Policy Recommendations}
+\begin{enumerate}
+    \item \textbf{Mandatory speed governors on all shared e-scooters}
+    \begin{itemize}
+        \item Reduces harsh events (Bonferroni-significant)
+        \item No demand cost ($p = 0.34$), no compensation ($|d| < 0.14$)
+        \item \alert{Pareto-improving on all measured margins}
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \item \textbf{Graduated mode access} (analogous to GDL programs)
+    \begin{itemize}
+        \item TUB adoption rises steeply in first 20--30 trips
+        \item 57--70\% of experience-related harsh events mediated by TUB
+        \item Restrict new riders to governed modes during early career
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \item \textbf{Cross-sectional profiling as pre-implementation assessment}
+    \begin{itemize}
+        \item 6/6 predictions validated $\Rightarrow$ observational data can forecast policy effects
+        \item Applicable to geofencing, dynamic speed limits, incentive nudges
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Contributions}
+\begin{enumerate}
+    \item \textbf{First multi-outcome evaluation} of speed governance --- 8 outcomes $\times$ 3 categories, moving beyond tautological speed reduction
+
+    \vspace{0.3cm}
+    \item \textbf{First multi-margin compensation test} for micromobility --- anti-Peltzman result: zero compensation on all unconstrained margins
+
+    \vspace{0.3cm}
+    \item \textbf{Predict-then-validate framework} --- cross-sectional profiling generates falsifiable predictions; natural experiment confirms all six
+
+    \vspace{0.3cm}
+    \item \textbf{Largest GPS e-scooter dataset} with per-point speed profiles (19.5M trips, 52 cities) --- enables within-trip behavioral metrics impossible from trip-level summaries
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Limitations and Future Work}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Limitations:}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item Single operator, single country
+    \item One post-treatment month (Dec 2023)
+    \item Behavioral proxies, not crash data
+    \item $\sim$10s GPS interval
+    \item Facility choice not observed
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Future directions:}
+\begin{itemize}\setlength\itemsep{1pt}
+    \item Link to crash/hospital records
+    \item Cross-national replication
+    \item Dynamic geofencing evaluation
+    \item Higher-frequency kinematic data
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[standout]
+\Large
+Speed governors are Pareto-improving:\\[8pt]
+reduce harsh events,\\
+no demand cost,\\
+zero behavioral compensation.\\[16pt]
+\normalsize
+Cross-sectional profiling forecasts causal effects.\\[8pt]
+\footnotesize
+\texttt{chois@umn.edu}
+\end{frame}
+
+% ============================================================
+% BACKUP
+% ============================================================
+\appendix
+
+\begin{frame}{Backup: Event Study --- Parallel Trends}
+\vspace{-0.2cm}
+\begin{center}
+\includegraphics[width=0.72\textwidth]{fig_supp_event_study.png}
+\end{center}
+\vspace{-0.2cm}
+Pre-treatment coefficients indistinguishable from zero $\Rightarrow$ parallel trends hold.
+\end{frame}
+
+\begin{frame}{Backup: Behavioral Profiles by Mode}
+\vspace{-0.3cm}
+\begin{center}
+\includegraphics[width=0.52\textwidth]{fig1_radar_behavioral_profile.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Backup: Outcome Distributions by Mode}
+\vspace{-0.2cm}
+\begin{center}
+\includegraphics[width=0.78\textwidth]{fig_supp_distributions.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Backup: Demand Response}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{fig5_demand_response.png}
+\end{center}
+Seasonal December decline across all TUB-share quartiles --- not treatment-related.
+\end{frame}
+
+\end{document}

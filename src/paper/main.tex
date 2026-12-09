@@ -26,7 +26,7 @@
 %   A: Predict Then Validate: Cross-Sectional Behavioral Profiles Forecast Speed Governance Effects
 %   B: Behavioral Responses to E-Scooter Speed Governance: Multi-Outcome Evidence from 21 Million Trips
 %   C: One Lever, Many Margins: How Speed Governance Reshapes E-Scooter Riding Behavior
-\title[mode=title]{Predict Then Validate: Cross-Sectional Behavioral Profiles Forecast Speed Governance Effects Across 21 Million E-Scooter Trips}
+\title[mode=title]{Predict Then Validate: How Cross-Sectional Behavioral Profiling Forecasts Causal Effects of E-Scooter Speed Governance}
 
 \author[1]{Seongjin Choi}[orcid=0000-0001-7140-537X]
 \ead{chois@umn.edu}
@@ -38,7 +38,7 @@
 \cortext[cor1]{Corresponding author}
 
 \begin{abstract}
-Software speed governors are the most widely deployed technological countermeasure for e-scooter speeding, yet asking whether they ``reduce speeding'' is tautological---a device that electronically caps speed mechanically prevents threshold exceedance by design. The more consequential questions concern whether governance reshapes riding behavior on \textit{unconstrained} margins: do riders compensate through more aggressive acceleration, more erratic speed profiles, or altered trip patterns? Does governance reduce ridership or cause platform abandonment? We develop a \textit{predict-then-validate} framework using 21 million GPS-instrumented e-scooter trips from 52 South Korean cities, analyzing eight genuinely behavioral outcomes across safety (harsh events, speed variability), demand (trip frequency, user retention), and riding dynamics (cruising, zero-speed fraction)---while treating speed reduction as a mechanical manipulation check. In Phase~I, cross-sectional analysis of three concurrent speed modes on identical hardware (February--November 2023) generates six testable predictions about which behavioral margins will respond to governance and which will not. In Phase~II, a natural experiment---the operator's system-wide removal of the ungoverned mode in December 2023---validates each prediction via multi-outcome difference-in-differences with Bonferroni correction, within-user compensation testing, and dose-response analysis. All six predictions are confirmed: harsh acceleration and deceleration respond causally to governance (safety margins), while speed variability, cruising patterns, trip counts, and user retention do not (demand and dynamics margins). Zero behavioral compensation is detected on any unconstrained margin. Cross-sectional behavioral profiling accurately forecasts causal governance effects, establishing a methodological template for pre-implementation assessment of speed management policies.
+Speed governors mechanically cap e-scooter top speed, but whether they reshape behavior on unconstrained margins---acceleration aggressiveness, riding dynamics, platform demand---remains unknown. The Peltzman hypothesis predicts behavioral compensation; the empirical evidence is absent. We propose a predict-then-validate framework using 19.5 million GPS-instrumented e-scooter trips from 52 South Korean cities. In Phase~I, individual fixed-effects models, within-subject paired comparisons, and SHAP feature importance characterize eight behavioral outcomes across three concurrent speed modes on identical hardware (February--November 2023), yielding six testable predictions. In Phase~II, a December 2023 natural experiment---system-wide removal of the ungoverned ``turbo'' mode---validates each prediction via multi-outcome two-way fixed-effects difference-in-differences with Bonferroni correction. All six predictions are confirmed: harsh acceleration and deceleration decrease causally ($\beta=-0.156$ and $-0.190$, both Bonferroni-significant); speed variability, cruising dynamics, and platform demand show null effects. A within-user mode-switcher design finds zero behavioral compensation on any margin (all Cohen's $d < 0.14$). Bootstrap mediation analysis reveals that 57--70\% of the experience--safety gradient is mediated by progressive adoption of the ungoverned mode. Cross-sectional behavioral profiling reliably forecasts causal policy effects, providing a template for pre-implementation assessment of speed management interventions.
 \end{abstract}
 
 \begin{keywords}
@@ -56,7 +56,7 @@ e-scooter safety \sep speed governance \sep predict-then-validate \sep multi-out
 \maketitle
 
 \input{introduction}
-\input{background}
+\input{literature_review}
 \input{data_description}
 \input{methodology}
 \input{results}

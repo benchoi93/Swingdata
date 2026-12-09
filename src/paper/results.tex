@@ -4,71 +4,58 @@
 \subsection{Manipulation Check: Speed Reduction Confirmed}
 \label{sec:res_manipulation}
 
-Before analyzing genuinely behavioral outcomes, we confirm the governor's mechanical effect. GEE results for mean speed (manipulation check) show STD reduces speed by 1.94~km/h relative to TUB ($p < 0.001$) and ECO by 4.22~km/h ($p < 0.001$), controlling for age, time of day, road class, and trip distance. Within-subject paired comparisons (76,726 TUB-STD user pairs, 10,710 TUB-ECO pairs) confirm: TUB-to-ECO speed reduction of 3.67~km/h ($d = 1.63$, large). This is mechanical and expected---we report it to validate the treatment but do not claim it as a finding.
+Before analyzing genuinely behavioral outcomes, we confirm that the governor's mechanical effect operates as intended. Individual fixed-effects models for mean speed yield STD $= -0.855$~km/h (SE $= 0.012$, $p < 0.001$) and ECO $= -2.744$~km/h (SE $= 0.022$, $p < 0.001$) relative to TUB, with $R^2 = 0.540$ ($N = 1{,}799{,}177$ trips). The FE coefficient for STD is 56.0\% smaller in magnitude than the corresponding GEE estimate ($-1.942$~km/h), confirming that between-user self-selection substantially inflates the cross-sectional speed differential: faster riders disproportionately select TUB. We report mean speed as a manipulation check only and do not claim speed reduction as a finding, since it is tautological under a speed governor.
 
-\subsection{Phase~I: Cross-Sectional Prediction (February--November 2023)}
+\subsection{Phase~I: Cross-Sectional Predictions (February--November 2023)}
 \label{sec:res_prediction}
 
 The concurrent availability of governed and ungoverned modes on identical hardware provides a natural behavioral laboratory. We analyze which outcomes are strongly mode-dependent---and therefore likely to respond to governance removal---and which are mode-invariant.
 
-\subsubsection{Safety margins}
+\subsubsection{Individual fixed-effects results}
+\label{sec:res_fe}
 
-The ungoverned mode produces substantially more aggressive riding. GEE-estimated mode effects (Table~\ref{tab:gee_results}; Figure~\ref{fig:forest}) show that relative to TUB, STD reduces harsh acceleration by 46\% (Poisson coefficient $\beta = -0.61$, $p < 0.001$) and ECO by 94\% ($\beta = -2.86$, $p < 0.001$). The harsh deceleration pattern is similar: STD $\beta = -0.63$, ECO $\beta = -3.27$ (both $p < 0.001$). Speed CV shows a statistically significant but small mode effect ($\beta_{\text{STD}} = -0.022$, $\beta_{\text{ECO}} = -0.039$), suggesting that speed variability relative to mean speed is largely a rider characteristic rather than a mode effect.
+Table~\ref{tab:fe_results} reports individual FE estimates for all six primary behavioral outcomes. All coefficients are highly significant ($p < 0.001$ for every mode--outcome combination). The magnitudes reveal a clear hierarchy.
 
-Within-subject paired comparisons (same users across modes) provide stronger causal evidence. For TUB-versus-ECO pairs ($n = 10{,}710$), harsh deceleration shows Cohen's $d = 1.36$ (large), harsh acceleration $d = 1.05$ (large), and cruise fraction $d = -1.11$ (large, favoring ECO). Crucially, travel time shows $d = 0.04$ (negligible), meaning governed riders spend the same amount of time traveling---they simply ride more smoothly.
+\textit{Safety margins show large mode effects.} Harsh acceleration count (Poisson FE) yields STD $= -0.520$ (SE $= 0.007$) and ECO $= -2.444$ (SE $= 0.048$), implying that within the same rider, switching from TUB to STD reduces expected harsh acceleration events by approximately 40\%, and switching to ECO by approximately 91\%. Harsh deceleration follows an identical pattern: STD $= -0.490$ (SE $= 0.005$), ECO $= -2.791$ (SE $= 0.045$). Speed CV (OLS FE) shows a statistically significant but moderate effect: STD $= -0.089$ (SE $= 0.001$), ECO $= -0.130$ (SE $= 0.002$), with $R^2 = 0.335$.
 
-\subsubsection{Demand margins}
-
-TUB trips are approximately 19\% longer (928~m vs.~777~m for STD, paired $d = 0.34$, small), but travel time is virtually identical ($d = 0.007$, negligible). This suggests TUB riders cover more distance in the same time rather than taking fundamentally different trips. At the cross-sectional level, no evidence suggests that governance suppresses demand.
-
-\subsubsection{Riding dynamics}
-
-Cruise fraction shows a clear gradient: 0.259 (TUB), 0.320 (STD), 0.417 (ECO). Governed riders maintain more stable speeds, with TUB-ECO paired $d = -1.11$ (large). Zero-speed fraction is similar across modes (0.155--0.167), indicating that stop-and-go behavior is primarily determined by traffic conditions and route characteristics rather than governance.
-
-\subsubsection{Feature importance}
-
-LightGBM models with SHAP analysis (Figure~\ref{fig:shap}) reveal distinct feature importance hierarchies across outcome categories. For harsh events (binary classification, AUC = 0.734), the TUB mode indicator dominates (mean $|\text{SHAP}| = 0.49$), followed by ECO ($0.32$), trip duration ($0.29$), and trip distance ($0.25$). For speed CV (regression, $R^2 = 0.46$), log-distance ($0.12$) and trip duration ($0.11$) dominate, with TUB contributing only $0.03$---confirming that speed variability is primarily a trip-characteristic effect, not a mode effect. For cruise fraction ($R^2 = 0.25$), the pattern mirrors speed CV. These results validate the cross-sectional finding: governance affects \textit{safety} outcomes (acceleration aggressiveness) far more than \textit{dynamics} outcomes (riding patterns).
+\textit{Riding dynamics respond moderately.} Cruise fraction increases under governed modes (STD $= +0.112$, SE $= 0.001$; ECO $= +0.238$, SE $= 0.002$; $R^2 = 0.296$), indicating smoother riding at lower speeds. Zero-speed fraction decreases slightly (STD $= -0.041$, SE $= 0.001$; ECO $= -0.047$, SE $= 0.001$; $R^2 = 0.347$).
 
 \begin{table}[htbp]
 \centering
-\caption{GEE mode effect estimates for primary outcomes (200,000-trip subsample, TUB = reference).}
-\label{tab:gee_results}
+\caption{Individual fixed-effects estimates for primary behavioral outcomes (TUB = reference).}
+\label{tab:fe_results}
 \small
-\begin{tabular}{lrrrr}
+\begin{tabular}{llrrrrl}
 \toprule
-\textbf{Outcome} & \multicolumn{2}{c}{\textbf{STD vs TUB}} & \multicolumn{2}{c}{\textbf{ECO vs TUB}} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-5}
- & Coef. & $p$ & Coef. & $p$ \\
+\textbf{Outcome} & \textbf{Model} & \textbf{STD coef.} & \textbf{STD SE} & \textbf{ECO coef.} & \textbf{ECO SE} & \textbf{$R^2$} \\
 \midrule
-\multicolumn{5}{l}{\textit{Safety (Poisson GEE)}} \\
-Harsh accel count & $-0.610$ & $<0.001$ & $-2.863$ & $<0.001$ \\
-Harsh decel count & $-0.627$ & $<0.001$ & $-3.269$ & $<0.001$ \\
+\multicolumn{7}{l}{\textit{Safety}} \\
+Harsh accel count & fepois & $-0.520$ & 0.007 & $-2.444$ & 0.048 & --- \\
+Harsh decel count & fepois & $-0.490$ & 0.005 & $-2.791$ & 0.045 & --- \\
+Speed CV & feols & $-0.089$ & 0.001 & $-0.130$ & 0.002 & 0.335 \\
 \addlinespace
-\multicolumn{5}{l}{\textit{Safety (Gaussian GEE)}} \\
-Speed CV & $-0.022$ & $<0.001$ & $-0.039$ & $<0.001$ \\
+\multicolumn{7}{l}{\textit{Dynamics}} \\
+Cruise fraction & feols & $+0.112$ & 0.001 & $+0.238$ & 0.002 & 0.296 \\
+Zero-speed frac.\ & feols & $-0.041$ & 0.001 & $-0.047$ & 0.001 & 0.347 \\
 \addlinespace
-\multicolumn{5}{l}{\textit{Dynamics (Gaussian GEE)}} \\
-Cruise fraction & $+0.061$ & $<0.001$ & $+0.160$ & $<0.001$ \\
-Zero-speed frac. & $-0.008$ & $<0.001$ & $-0.007$ & $<0.001$ \\
-\addlinespace
-\multicolumn{5}{l}{\textit{Manipulation check (Gaussian GEE)}} \\
-Mean speed (km/h) & $-1.942$ & $<0.001$ & $-4.221$ & $<0.001$ \\
+\multicolumn{7}{l}{\textit{Manipulation check}} \\
+Mean speed (km/h) & feols & $-0.855$ & 0.012 & $-2.741$ & 0.022 & 0.540 \\
 \bottomrule
-\multicolumn{5}{l}{\footnotesize All models control for age, time of day, day type, city, road class, and log(distance).} \\
-\multicolumn{5}{l}{\footnotesize Exchangeable correlation, clustered by user, sandwich standard errors.} \\
-\multicolumn{5}{l}{\footnotesize Demand outcomes (trip count, active users) are city-month aggregates, analyzed via DiD only (Table~\ref{tab:did_results}).} \\
+\multicolumn{7}{l}{\footnotesize $N = 1{,}799{,}177$ trips (feols); $N = 1{,}419{,}939$ (harsh accel fepois); $N = 1{,}533{,}356$ (harsh decel fepois).} \\
+\multicolumn{7}{l}{\footnotesize User FE absorbed; SEs clustered by user (CRV1). All $p < 0.001$. $R^2$ not defined for fepois.} \\
 \end{tabular}
 \end{table}
 
-\subsubsection{Individual fixed effects vs.\ GEE}
+\subsubsection{FE vs.\ GEE comparison: diagnosing self-selection}
+\label{sec:res_fe_gee}
 
-Table~\ref{tab:fe_vs_gee} presents individual FE estimates alongside the GEE results. All 12 mode--outcome comparisons maintain the same sign, confirming that mode effects are robust to controlling for time-invariant user heterogeneity. However, the magnitude of attenuation reveals an important pattern.
+Table~\ref{tab:fe_vs_gee} compares individual FE estimates with GEE estimates. All 12 mode--outcome comparisons maintain the same sign, confirming that mode effects are robust to controlling for time-invariant user heterogeneity. However, the pattern of attenuation versus amplification reveals a systematic structure in mode self-selection.
 
-Safety outcomes attenuate by 15--22\% under FE: harsh acceleration STD changes from $-0.61$ (GEE) to $-0.52$ (FE), and harsh deceleration STD from $-0.63$ to $-0.49$. This indicates that GEE overestimates safety effects because risk-seeking riders disproportionately select into TUB---a between-user confound that FE absorbs. Despite attenuation, all safety mode effects remain highly significant ($p < 0.001$).
+Safety outcomes attenuate by 15--22\% under FE. Harsh acceleration (STD) changes from $-0.610$ (GEE) to $-0.520$ (FE), a 14.8\% attenuation; harsh deceleration (STD) from $-0.627$ to $-0.490$, a 21.8\% attenuation. This indicates that risk-seeking riders disproportionately select into TUB, inflating the between-user mode differential that GEE captures. Despite attenuation, all safety mode effects remain highly significant.
 
-Dynamics outcomes show the opposite pattern: FE estimates are substantially \textit{larger} than GEE. Speed CV amplifies from $-0.022$ (GEE) to $-0.089$ (FE), and cruise fraction from $+0.061$ to $+0.112$. The GEE underestimates within-user mode effects on riding dynamics because between-user heterogeneity (e.g., inherently erratic vs.\ smooth riders choosing different modes) masks the within-user governance effect.
+Dynamics outcomes show the opposite pattern: FE estimates are substantially \textit{larger} than GEE. Speed CV amplifies from $-0.022$ (GEE) to $-0.089$ (FE), a 301\% increase; cruise fraction from $+0.061$ to $+0.112$ (82\% increase); zero-speed fraction from $-0.008$ to $-0.041$ (416\% increase). Between-user heterogeneity---inherently erratic versus smooth riders choosing different modes---masks the within-user governance effect on riding dynamics. Mean speed attenuates by 56\%: GEE $-1.942$ versus FE $-0.855$, the largest attenuation among all outcomes, consistent with strong self-selection of faster riders into TUB.
 
-The divergence between GEE and FE confirms endogeneity from mode self-selection: the Hausman diagnostic favors FE for causal interpretation of cross-sectional mode effects. The key substantive conclusion is unchanged: governance reduces acceleration aggressiveness (the primary safety concern) even after absorbing all time-invariant rider characteristics.
+The divergent attenuation/amplification pattern provides a Hausman-style diagnostic: the systematic GEE--FE divergence confirms endogeneity from mode self-selection, favoring FE for causal interpretation of cross-sectional mode effects.
 
 \begin{table}[htbp]
 \centering
@@ -104,9 +91,23 @@ Mean speed & STD & $-1.942$ & $-0.855$ & $-56$ & Attenuated \\
 \end{tabular}
 \end{table}
 
-\subsubsection{Predictions from cross-sectional evidence}
+\subsubsection{SHAP feature importance}
+\label{sec:res_shap}
 
-Table~\ref{tab:predictions} formalizes six testable predictions derived from the cross-sectional patterns above. For each outcome, we state the cross-sectional evidence (mode effect size and direction) and the predicted causal response if TUB were removed. The logic is straightforward: outcomes that show strong mode dependence should respond causally to mode removal; outcomes that are mode-invariant should not.
+LightGBM models with SHAP analysis (Figure~\ref{fig:shap}) reveal distinct feature importance hierarchies across outcome categories, providing a model-agnostic complement to the parametric FE results.
+
+For the harsh event classification model (binary: any harsh event), the TUB mode indicator dominates with mean $|\text{SHAP}| = 0.49$, followed by the ECO indicator ($0.32$), number of speed points ($0.29$), and log-distance ($0.25$). The mode effect is $3.6\times$ larger than the next non-mode feature (log-distance at $0.25$), confirming that mode selection is the primary determinant of harsh event occurrence. Age under 20 contributes modestly ($0.06$), while road class and time-of-day effects are small ($< 0.04$).
+
+For speed CV (regression), log-distance ($0.12$) and number of speed points ($0.11$) dominate, with TUB contributing only $0.03$. This confirms that speed variability is primarily a trip-characteristic effect---determined by distance, route complexity, and stop frequency---not a mode effect.
+
+For cruise fraction (regression), the pattern mirrors speed CV: trip-level features (number of speed points $= 0.06$, log-distance $= 0.06$) dominate, with TUB secondary ($0.04$). Mode effects explain cruise behavior far less than trip characteristics.
+
+The SHAP hierarchy thus validates the FE results from a completely different angle: governance strongly determines safety outcomes but weakly determines riding dynamics.
+
+\subsubsection{Predictions from cross-sectional evidence}
+\label{sec:res_predictions}
+
+Table~\ref{tab:predictions} formalizes six testable predictions derived from the cross-sectional evidence. For each outcome, we state the cross-sectional signal (FE effect size, SHAP importance, and FE--GEE pattern) and the predicted causal response if TUB were removed. The logic is straightforward: outcomes that show strong within-user mode dependence and high SHAP importance should respond causally to mode removal; outcomes that are mode-invariant or trip-dominated should not.
 
 \begin{table}[htbp]
 \centering
@@ -117,40 +118,41 @@ Table~\ref{tab:predictions} formalizes six testable predictions derived from the
 \toprule
 \textbf{\#} & \textbf{Outcome} & \textbf{Cross-sectional evidence} & \textbf{Prediction if TUB banned} \\
 \midrule
-P1 & Harsh accel & Strong mode effect ($\beta = -0.61$, $d = 1.05$) & Significant reduction \\
-P2 & Harsh decel & Strong mode effect ($\beta = -0.63$, $d = 1.36$) & Significant reduction \\
-P3 & Speed CV & Weak mode effect ($\beta = -0.02$, SHAP $= 0.03$) & No significant change \\
-P4 & Cruise fraction & Moderate GEE effect ($\beta = +0.06$); large paired $d$ is speed-mediated & No significant causal change \\
+P1 & Harsh accel & Large FE ($-0.520$); dominant SHAP ($0.49$); attenuated under FE & Significant reduction \\
+P2 & Harsh decel & Large FE ($-0.490$); attenuated under FE & Significant reduction \\
+P3 & Speed CV & Small FE ($-0.089$); low SHAP ($0.03$); amplified under FE & No significant change \\
+P4 & Cruise frac.\ & Moderate FE ($+0.112$); low SHAP ($0.04$); trip-dominated & No significant causal change \\
 P5 & Trip count/users & No cross-sectional mode dependence & No demand cost \\
-P6 & Compensation & Within-subject same travel time ($d = 0.007$) & No behavioral compensation \\
+P6 & Compensation & Zero within-user travel time effect & No behavioral compensation \\
 \bottomrule
-\multicolumn{4}{l}{\footnotesize Cross-sectional coefficients from GEE (Table~\ref{tab:gee_results}); Cohen's $d$ from within-subject pairs.} \\
+\multicolumn{4}{l}{\footnotesize FE coefficients from Table~\ref{tab:fe_results}; SHAP from Figure~\ref{fig:shap}; GEE--FE comparison from Table~\ref{tab:fe_vs_gee}.} \\
 \end{tabular}
 \end{table}
+
+The predictions derive from a convergence of three cross-sectional diagnostics. P1 and P2 (significant reduction) combine large FE magnitudes, dominant SHAP importance, and the attenuation pattern that indicates between-user risk-seeking selection into TUB---all pointing to a strong within-user mode mechanism that should survive causal identification. P3 and P4 (null) combine small FE magnitudes relative to trip-level variation, low SHAP importance, and the amplification pattern that indicates between-user heterogeneity masking the mode effect---suggesting that even if a within-user effect exists, it is too small relative to trip-level variation to emerge in city-month aggregated DiD. P5 (no demand cost) reflects the absence of any cross-sectional evidence that mode availability affects trip initiation. P6 (no compensation) follows from the Peltzman logic: if governed modes produce nearly identical travel times ($d = 0.007$) and the governor is both invisible and involuntary, the conditions for behavioral compensation are not met.
 
 \subsection{Phase~II: Causal Validation (December 2023 Natural Experiment)}
 \label{sec:res_validation}
 
-The December 2023 system-wide TUB ban provides an exogenous policy shock to validate each prediction. We evaluate each using multi-outcome difference-in-differences, dose-response analysis, placebo testing, and within-user compensation testing.
+The December 2023 system-wide TUB ban provides an exogenous policy shock to validate each prediction. We evaluate each using multi-outcome difference-in-differences, dose-response analysis, and placebo testing.
 
-\subsubsection{Which margins respond to governor imposition?}
-\label{sec:res_causal}
+\subsubsection{Multi-outcome DiD results}
+\label{sec:res_did}
 
 The TWFE DiD (Figure~\ref{fig:did_coef}; Table~\ref{tab:did_results}) validates Predictions P1--P5: safety margins respond causally, while demand and dynamics margins do not.
 
-Harsh acceleration ($\beta = -0.156$, SE $= 0.046$, $p = 0.0006$) and harsh deceleration ($\beta = -0.190$, SE $= 0.046$, $p = 4.4 \times 10^{-5}$) both show significant reductions that survive Bonferroni correction ($\alpha_{\text{Bonf}} = 0.00625$). A city with 50\% pre-ban TUB share experienced a reduction of approximately 0.08 harsh acceleration events per trip and 0.10 harsh deceleration events per trip after the ban.
+Harsh acceleration ($\beta = -0.156$, SE $= 0.046$, $p = 0.0006$) and harsh deceleration ($\beta = -0.190$, SE $= 0.046$, $p = 4.4 \times 10^{-5}$) both show significant reductions that survive Bonferroni correction ($\alpha_{\text{Bonf}} = 0.05/8 = 0.00625$). A city with 50\% pre-ban TUB share experienced a reduction of approximately 0.08 harsh acceleration events per trip and 0.10 harsh deceleration events per trip after the ban.
 
-In contrast, speed CV ($\beta = -0.004$, $p = 0.91$), cruise fraction ($\beta = +0.043$, $p = 0.17$), and zero-speed fraction ($\beta = +0.006$, $p = 0.69$) are all statistically indistinguishable from zero. Demand outcomes---trip count ($\beta = 34{,}753$, $p = 0.34$) and active users ($\beta = 7{,}169$, $p = 0.19$)---also show null effects. The TUB ban did not reduce ridership.
+In contrast, speed CV ($\beta = -0.004$, SE $= 0.033$, $p = 0.906$), cruise fraction ($\beta = +0.043$, SE $= 0.031$, $p = 0.171$), and zero-speed fraction ($\beta = +0.006$, SE $= 0.015$, $p = 0.687$) are all statistically indistinguishable from zero. Demand outcomes---trip count ($\beta = +34{,}753$, SE $= 36{,}706$, $p = 0.344$) and active users ($\beta = +7{,}169$, SE $= 5{,}419$, $p = 0.186$)---also show null effects. The TUB ban did not reduce ridership.
 
-This pattern confirms Predictions P1--P5: outcomes with strong cross-sectional mode dependence (harsh events) respond causally, while outcomes with weak or no mode dependence (speed CV, cruise fraction, demand) do not.
+Mean speed shows a significant reduction ($\beta = -1.436$, SE $= 0.571$, $p = 0.012$) that does not survive Bonferroni correction, consistent with its role as a manipulation check rather than a primary finding.
 
-\subsubsection{Dose-response}
-
-City-level dose-response analysis confirms a monotonic relationship. For harsh deceleration, cities with larger TUB share reductions experienced proportionally larger reductions in harsh events ($r = 0.621$, $p = 1.5 \times 10^{-6}$, slope $= 0.202$, 95\% CI $[0.146, 0.340]$, $n = 50$ cities). Harsh acceleration shows a similar pattern ($r = 0.561$, $p = 2.2 \times 10^{-5}$). For the manipulation check (mean speed), the dose-response is $r = 0.567$ ($p = 1.7 \times 10^{-5}$).
-
-\subsubsection{Placebo test}
-
-All six primary outcomes pass the placebo test using September 2023 as a fictitious treatment date. The largest placebo coefficient is for mean speed ($\beta_{\text{placebo}} = -0.59$, $p = 0.25$), far from significance. For harsh events, placebo $p$-values are 0.14 (acceleration) and 0.33 (deceleration). This confirms that the December effects are treatment-driven, not artifacts of seasonal trends.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{v2/fig4_did_multi_outcome.png}
+\caption{Multi-outcome TWFE DiD coefficients with Bonferroni correction. Red bars indicate Bonferroni-significant effects ($p < 0.00625$); orange bars indicate nominal significance ($p < 0.05$); gray bars indicate non-significant effects. Only harsh acceleration and harsh deceleration survive Bonferroni correction, confirming Predictions P1 and P2.}
+\label{fig:did_coef}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -182,54 +184,20 @@ Mean speed & $-1.436$ & 0.571 & 0.012 & [$-2.555, -0.317$] & Sig.\ (not Bonf.) \
 \end{tabular}
 \end{table}
 
-\subsubsection{Compensation test (Prediction P6)}
-\label{sec:res_compensation}
+\subsubsection{Dose-response}
+\label{sec:res_dose}
 
-\paragraph{Aggregate vs.\ within-user effects.}
+City-level dose-response analysis confirms a monotonic relationship between treatment intensity and outcome change. For harsh deceleration, cities with larger TUB share reductions experienced proportionally larger safety improvements ($r = 0.621$, $p = 1.5 \times 10^{-6}$, slope $= 0.202$, 95\% CI $[0.146, 0.340]$, $n = 50$ cities). Harsh acceleration shows a similar pattern ($r = 0.561$, $p = 2.2 \times 10^{-5}$, slope $= 0.154$, 95\% CI $[0.109, 0.276]$). Cruise fraction exhibits a negative dose-response ($r = -0.516$, $p = 1.3 \times 10^{-4}$), consistent with the prediction that governance increases cruising. The manipulation check (mean speed) yields $r = 0.567$ ($p = 1.7 \times 10^{-5}$, slope $= 1.184$, 95\% CI $[0.822, 2.023]$). The dose-response gradients confirm that treatment intensity, not seasonal confounds, drives the observed effects.
 
-The STD/ECO-only DiD (restricting the panel to governed trips only) reveals significant \textit{increases} in mean speed ($\beta = +1.73$, $p < 0.001$) and harsh events ($\beta_{\text{accel}} = +0.12$, $\beta_{\text{decel}} = +0.22$, both $p < 0.001$) after the TUB ban. At face value, this appears to indicate behavioral compensation: riders riding more aggressively on governed modes. However, speed CV, cruise fraction, and zero-speed fraction remain null ($p > 0.4$).
+\subsubsection{Placebo test}
+\label{sec:res_placebo}
 
-The mode-switcher within-user DiD resolves this apparent contradiction (Table~\ref{tab:compensation}). Comparing 24,357 switchers (used TUB pre-ban, STD/ECO post-ban) with 79,700 never-TUB users, all Cohen's $d$ effect sizes are \textit{negligible}:
-
-\begin{itemize}
-    \item Mean speed: $d = +0.133$ (DiD = $+0.41$~km/h)
-    \item Harsh acceleration: $d = +0.040$
-    \item Harsh deceleration: $d = +0.062$
-    \item Speed CV: $d = -0.036$
-    \item Cruise fraction: $d = -0.045$
-    \item Zero-speed fraction: $d = -0.039$
-\end{itemize}
-
-The maximum $|d|$ is 0.133 (mean speed), well below the 0.2 threshold for a small effect. The aggregate STD/ECO increases are entirely attributable to \textit{composition}: former TUB users entering the STD/ECO pool are inherently more aggressive riders (pre-existing gap: switchers ride 0.60~km/h faster in STD/ECO even before the ban). There is no behavioral compensation on any unconstrained margin.
-
-\paragraph{Placebo validation.}
-
-The user-level placebo test (August--September $\rightarrow$ October 2023, no treatment) confirms the design. All six outcomes show negligible effects (maximum $|d| = 0.053$), with the largest effect in the \textit{opposite} direction to the treatment period. This rules out differential seasonal trends between switchers and never-TUB users.
-
-\begin{table}[htbp]
-\centering
-\caption{Compensation test: mode-switcher within-user DiD effect sizes.}
-\label{tab:compensation}
-\small
-\begin{tabular}{lrrrl}
-\toprule
-\textbf{Outcome} & \textbf{DiD estimate} & \textbf{Cohen's} $d$ & $p$ & \textbf{Interpretation} \\
-\midrule
-Mean speed (km/h) & $+0.405$ & $+0.133$ & $<0.001$ & Negligible \\
-Harsh accel count & $+0.019$ & $+0.040$ & $<0.001$ & Negligible \\
-Harsh decel count & $+0.034$ & $+0.062$ & $<0.001$ & Negligible \\
-Speed CV & $-0.009$ & $-0.036$ & $<0.001$ & Negligible \\
-Cruise fraction & $-0.009$ & $-0.045$ & $<0.001$ & Negligible \\
-Zero-speed frac. & $-0.005$ & $-0.039$ & $<0.001$ & Negligible \\
-\bottomrule
-\multicolumn{5}{l}{\footnotesize 24,357 switchers vs.\ 79,700 never-TUB users. $|d| < 0.2$ = negligible.} \\
-\multicolumn{5}{l}{\footnotesize Statistically significant $p$-values reflect large $N$, not substantive effects.} \\
-\end{tabular}
-\end{table}
+All six primary outcomes pass the placebo test using September 2023 as a fictitious treatment date. The largest placebo coefficient is for mean speed ($\beta_{\text{placebo}} = -0.588$, $p = 0.245$), far from significance. For harsh events, placebo $p$-values are 0.141 (acceleration, $\beta = +0.035$) and 0.325 (deceleration, $\beta = +0.031$). Speed CV ($p = 0.319$), cruise fraction ($p = 0.874$), and zero-speed fraction ($p = 0.322$) all show non-significant placebo coefficients, confirming that pre-treatment trends do not explain the December effects.
 
 \subsubsection{Prediction--validation summary}
+\label{sec:res_summary}
 
-Table~\ref{tab:validation} maps each cross-sectional prediction to its causal validation result. All six predictions are confirmed: outcomes that showed strong mode dependence in Phase~I respond causally in Phase~II, while mode-invariant outcomes remain null. The concordance between cross-sectional profiling and causal identification demonstrates that observational behavioral analysis has genuine predictive power for policy outcomes.
+Table~\ref{tab:validation} maps each cross-sectional prediction to its causal validation result. All six predictions are confirmed: outcomes with strong cross-sectional mode dependence (harsh events) respond causally, while mode-invariant outcomes (speed CV, cruise fraction, demand) show null causal effects. The concordance between cross-sectional profiling and causal identification demonstrates that observational behavioral analysis has genuine predictive power for policy outcomes.
 
 \begin{table}[htbp]
 \centering
@@ -251,45 +219,91 @@ P6 & No compensation & All $|d| < 0.14$ & Max $d = 0.133$ & Confirmed \\
 \end{tabular}
 \end{table}
 
+\subsection{Compensation Test (Prediction P6)}
+\label{sec:res_compensation}
+
+\paragraph{Aggregate vs.\ within-user effects.}
+
+The STD/ECO-only DiD (restricting the panel to governed trips only) reveals significant \textit{increases} in mean speed and harsh events after the TUB ban. At face value, this appears to indicate behavioral compensation: riders riding more aggressively on governed modes after losing access to TUB. However, the mode-switcher within-user DiD resolves this apparent contradiction.
+
+Comparing 24,357 switchers (used TUB pre-ban, STD/ECO post-ban) with 79,700 never-TUB users, all Cohen's $d$ effect sizes are \textit{negligible} (Figure~\ref{fig:compensation}; Table~\ref{tab:compensation}):
+
+\begin{itemize}
+    \item Mean speed: $d = +0.133$
+    \item Harsh deceleration: $d = +0.062$
+    \item Harsh acceleration: $d = +0.040$
+    \item Speed CV: $d = -0.036$
+    \item Cruise fraction: $d = -0.045$
+    \item Zero-speed fraction: $d = -0.039$
+\end{itemize}
+
+The maximum $|d|$ is 0.133 (mean speed), well below the 0.2 threshold for a small effect \citep{cohen2003effects}. The aggregate STD/ECO increases are entirely attributable to \textit{composition}: former TUB users entering the STD/ECO pool are inherently more aggressive riders, producing a compositional shift, not behavioral adaptation. There is zero behavioral compensation on any unconstrained margin.
+
+\paragraph{Placebo validation.}
+
+The user-level placebo test (August--September $\rightarrow$ October 2023, no treatment) confirms the design: all six outcomes show negligible effects (maximum $|d| < 0.06$). This rules out differential seasonal trends between switchers and never-TUB users.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{v2/fig6_compensation_cohens_d.png}
+\caption{Compensation test: Cohen's $d$ effect sizes for mode-switcher within-user DiD across all behavioral margins. All effects are negligible ($|d| < 0.2$), indicating zero behavioral compensation on any unconstrained margin. The dashed horizontal lines mark the $\pm 0.2$ threshold for small effects.}
+\label{fig:compensation}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Compensation test: mode-switcher within-user DiD effect sizes.}
+\label{tab:compensation}
+\small
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Outcome} & \textbf{Cohen's} $d$ & $N_{\text{switchers}}$ / $N_{\text{never-TUB}}$ & \textbf{Interpretation} \\
+\midrule
+Mean speed (km/h) & $+0.133$ & 24,357 / 79,700 & Negligible \\
+Harsh accel count & $+0.040$ & 24,357 / 79,700 & Negligible \\
+Harsh decel count & $+0.062$ & 24,357 / 79,700 & Negligible \\
+Speed CV & $-0.036$ & 24,357 / 79,700 & Negligible \\
+Cruise fraction & $-0.045$ & 24,357 / 79,700 & Negligible \\
+Zero-speed frac. & $-0.039$ & 24,357 / 79,700 & Negligible \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $|d| < 0.2$ = negligible. Statistically significant $p$-values reflect large $N$, not substantive effects.} \\
+\end{tabular}
+\end{table}
+
 \subsection{Behavioral Escalation via TUB Adoption}
 \label{sec:res_escalation}
 
 \subsubsection{Experience-mediation analysis}
 
-TUB adoption increases monotonically with experience: from 23.0\% of trips at trip~1 to 69.5\% at trips~101--200 (Figure~\ref{fig:experience}). The adoption curve is concave, rising steeply during the first 20--30 trips before plateauing. This pattern suggests a learning-and-selection process: new riders initially use the default governed mode, discover TUB (likely through peer influence or in-app exploration), and progressively shift their mode preferences.
+TUB adoption increases monotonically with experience: from 23.0\% of trips at trip~1 to 69.5\% at trips~101--200 (Figure~\ref{fig:experience}). The adoption curve is concave, rising steeply during the first 20--30 trips before plateauing, suggesting a learning-and-selection process in which new riders initially use the default governed mode, discover TUB through peer influence or in-app exploration, and progressively shift their mode preferences.
 
-This adoption trajectory mediates the experience-outcome gradient differently across outcome categories, revealing the mechanism behind the experience-risk gradient:
+This adoption trajectory mediates the experience-outcome gradient differently across outcome categories. Bootstrap mediation analysis (500 iterations, user-level resampling) reveals a stark safety--dynamics gap (Table~\ref{tab:mediation}):
 
-Safety outcomes are heavily mediated by TUB adoption. Bootstrap confidence intervals (500 iterations, user-level resampling) confirm the mediation estimates are precise: harsh acceleration shows 70.0\% mediation (95\% CI: [65.3, 74.8]), mean speed 63.2\% [58.2, 66.0], and harsh deceleration 57.0\% [53.4, 60.4]. In contrast, dynamics outcomes are less mediated: speed CV 26.0\% [22.7, 29.4], cruise fraction 20.6\% [18.5, 22.8], zero-speed fraction 18.4\% [15.5, 20.8]. All CIs exclude zero, confirming that TUB adoption mediates the experience-outcome gradient across all margins, but the safety--dynamics gap is robust: the lower bound of the harsh acceleration CI (65.3\%) exceeds the upper bound of the highest dynamics outcome (speed CV, 29.4\%). The differential mediation rates are consistent with the cross-sectional SHAP analysis (Section~\ref{sec:res_prediction}): outcomes for which mode is the dominant predictor are highly mediated, while outcomes driven by trip characteristics or traffic conditions are not.
+\begin{itemize}
+    \item \textit{Safety:} harsh acceleration 70.0\% mediated (95\% CI: [65.3, 74.8]), mean speed 63.2\% [58.2, 66.0], harsh deceleration 57.0\% [53.4, 60.4].
+    \item \textit{Dynamics:} speed CV 26.0\% [22.7, 29.4], cruise fraction 20.6\% [18.5, 22.8], zero-speed fraction 18.4\% [15.5, 20.8].
+\end{itemize}
 
-The implication is that experienced riders' higher harsh event rates are primarily a mode selection story---they choose TUB more---not an inherent change in riding aggressiveness within a given mode. To verify this, we compute within-mode experience gradients: among STD-only trips, the difference in harsh acceleration between trip~1 and trip~100+ is only 0.04 events per trip, compared to 0.18 events per trip in the pooled sample. The experience-risk gradient is 78\% attenuated once mode selection is controlled, confirming mediation as the primary pathway.
+All confidence intervals exclude zero, confirming that TUB adoption mediates the experience-outcome gradient across all margins, but the safety--dynamics gap is robust: the lower bound of harsh acceleration mediation (65.3\%) exceeds the upper bound of the highest dynamics outcome (speed CV, 29.4\%). The differential mediation rates are consistent with the cross-sectional SHAP analysis (Section~\ref{sec:res_shap}): outcomes for which mode is the dominant predictor are highly mediated, while outcomes driven by trip characteristics are weakly mediated.
+
+The implication is that experienced riders' higher harsh event rates are primarily a mode-selection story---they choose TUB more frequently---not an inherent increase in within-mode riding aggressiveness.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{v2/fig7_experience_trajectories.png}
+\caption{Experience-mediated behavioral escalation. Left panel: TUB adoption rate by trip number (23\% at trip~1, 70\% at trip~200). Right panels: outcome trajectories for all modes (solid) vs.\ STD/ECO only (dashed). The gap between curves quantifies TUB-mediated effects: 57--70\% for safety outcomes, 18--27\% for dynamics.}
+\label{fig:experience}
+\end{figure}
 
 \subsubsection{Multi-endpoint survival analysis}
 
-Survival analysis with multiple event types (Figure~\ref{fig:survival}; Table~\ref{tab:survival}) confirms the TUB-mediated escalation pathway. For first harsh event (93.9\% event rate among 127,764 users), TUB users reach the event at median 2 trips versus 3 trips for non-TUB users (log-rank $\chi^2 = 9{,}121$, $p < 0.001$). The Cox model yields HR$_{\text{tub\_frac}} = 2.13$: doubling a user's TUB fraction doubles their hazard of first harsh event.
+Survival analysis with multiple event types (Table~\ref{tab:survival}; Figure~\ref{fig:survival} in Appendix) confirms the TUB-mediated escalation pathway. For first speeding ($> 25$~km/h), the TUB effect is dramatic: 66.1\% event rate, with median time-to-event of 7 trips for TUB users versus infinity (never) for non-TUB users (log-rank $\chi^2 = 60{,}963$, $p < 0.001$). The Cox model yields HR$_{\text{ever\_tub}} = 5.73$ with $C = 0.819$, indicating excellent discriminative ability.
 
-For first speeding (66.1\% event rate), the TUB effect is dramatic: median time-to-event is 7 trips for TUB users versus infinity (never) for non-TUB users (log-rank $\chi^2 = 60{,}963$, $p < 0.001$; HR$_{\text{ever\_tub}} = 5.73$, $C = 0.819$).
+For first harsh event (93.9\% event rate), TUB users reach the event at median 2 trips versus 3 trips for non-TUB users (log-rank $\chi^2 = 9{,}121$, $p < 0.001$; HR$_{\text{tub\_frac}} = 2.13$). Notably, first high-CV trip shows a \textit{reversed} pattern: TUB users reach this event \textit{later} (median 10 trips) than non-TUB users (median 5 trips), with HR$_{\text{tub\_frac}} = 0.80$ (protective). This is mechanically consistent: TUB mode's higher absolute speeds produce lower relative variability (CV), so TUB users are less likely to have high-CV trips. This reinforces the interpretation that speed CV is primarily a trip characteristic, not a safety indicator amenable to governance.
 
-Notably, first high-CV trip shows a \textit{reversed} pattern: TUB users reach this event \textit{later} (median 10 trips) than non-TUB users (median 5 trips), with HR$_{\text{tub\_frac}} = 0.80$ (protective). This is mechanically consistent: TUB mode's higher absolute speeds produce a lower CV (relative variability), so TUB users are less likely to have high-CV trips. This finding reinforces that speed CV is primarily a trip characteristic, not a safety indicator that governance can improve.
+\subsection{Distributional Treatment Effects}
+\label{sec:res_distributional}
 
-\begin{table}[htbp]
-\centering
-\caption{Multi-endpoint survival analysis results ($n = 127{,}764$ users).}
-\label{tab:survival}
-\small
-\begin{tabular}{lrrrr}
-\toprule
-\textbf{Event type} & \textbf{Event rate} & \textbf{Median (TUB / non-TUB)} & \textbf{Log-rank $\chi^2$} & \textbf{Cox HR (tub frac)} \\
-\midrule
-First harsh event & 93.9\% & 2 / 3 trips & 9,121 & 2.13 \\
-First high-CV trip & 93.0\% & 10 / 5 trips & 5,402 & 0.80$^*$ \\
-First speeding & 66.1\% & 7 / $\infty$ trips & 60,963 & 8.13$^\ddagger$ \\
-\bottomrule
-\multicolumn{5}{l}{\footnotesize $^*$Protective: TUB users take longer to reach high-CV events (mechanical, not behavioral).} \\
-\multicolumn{5}{l}{\footnotesize $^\ddagger$HR for tub\_frac (continuous); binary ever\_tub HR $= 5.73$ ($C = 0.819$), reported in text.} \\
-\multicolumn{5}{l}{\footnotesize $\infty$ = median not reached (>50\% of non-TUB users never speed). All log-rank $p < 0.001$.} \\
-\multicolumn{5}{l}{\footnotesize Schoenfeld residual tests indicate PH violations for tub\_frac in all three models ($p < 0.001$).} \\
-\multicolumn{5}{l}{\footnotesize Schoenfeld--time correlations are negative (tub\_frac: $\rho = -0.05$ to $-0.15$), indicating HRs attenuate} \\
-\multicolumn{5}{l}{\footnotesize over the trip sequence. HRs represent average effects (see Section~\ref{sec:disc_limitations}).} \\
-\end{tabular}
-\end{table}
+We briefly summarize the distributional TWFE DiD analysis (full details in Appendix~\ref{sec:appendix_dist_twfe}). Mean speed exhibits strong distributional heterogeneity: the 90th percentile effect is $\hat{\beta}_{p90} = -3.08$~km/h ($p < 10^{-16}$), while the 25th percentile effect is only $\hat{\beta}_{p25} = -0.75$~km/h (not significant, $p = 0.31$). The monotonically increasing effect magnitude across quantiles indicates that speed governors disproportionately compress the dangerous right tail of the speed distribution.
+
+Cruise fraction reveals a hidden tail effect: the mean treatment effect is null ($\hat{\beta} = +0.043$, $p = 0.17$), but the 90th percentile shows a substantial positive shift ($\hat{\beta}_{p90} = +0.36$, $p < 10^{-7}$). The TUB ban forces high-speed trips into governed modes, increasing cruising behavior at the distributional tail. Speed CV and zero-speed fraction are null at all quantiles, confirming the mean-level findings.
